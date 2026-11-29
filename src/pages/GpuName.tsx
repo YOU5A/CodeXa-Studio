@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { MonitorCog, RefreshCw, Save, ShieldCheck, Trash2 } from "lucide-react";
 import { GlassBadge, GlassButton, GlassCard, GlassEmptyState, GlassInput } from "@/design-system/components";
 import { fontSizes, radii, space } from "@/design-system/tokens";
+import { springSnappy } from "@/design-system/animations";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/contexts/ToastContext";
 import { BottomNotice } from "@/components/BottomNotice";
@@ -313,7 +314,7 @@ export default function GpuName() {
                           boxShadow: "var(--glass-lens-inner-shadow), 0 1px 3px rgba(0,0,0,0.04)",
                         }
                   }
-                  transition={{ type: "tween", duration: 0.2, ease: "easeOut" }}
+                  transition={springSnappy}
                   style={{
                     textAlign: "left",
                     padding: `${space[3]}px ${space[4]}px`,
@@ -362,7 +363,7 @@ export default function GpuName() {
                           boxShadow: "var(--glass-lens-inner-shadow), 0 1px 3px rgba(0,0,0,0.04)",
                         }
                   }
-                  transition={{ type: "tween", duration: 0.2, ease: "easeOut" }}
+                  transition={springSnappy}
                   style={{
                     textAlign: "left",
                     padding: `${space[3]}px ${space[4]}px`,

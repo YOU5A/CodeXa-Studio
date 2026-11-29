@@ -16,7 +16,8 @@ import { useLyricManager, LyricWindow, LyricDisplay, LyricsSettingsPanel, loadLy
 import type { LyricsSettingsValues } from "@/lyrics";
 import type { MusicMetadata, Page } from "@/types";
 import { useTheme } from "@/hooks/useTheme";
-import { getAnimDuration, EASE_OUT } from "@/utils/animations";
+import { getSpringTransition } from "@/utils/animations";
+import { springDefault } from "@/design-system/animations";
 import { extractDominantColorAsync, type RGB } from "@/utils/colorExtractor";
 import FluidSettingsPanel, { DEFAULT_FLUID_SETTINGS, loadFluidSettings, saveFluidSettings, type FluidSettingsValues } from "@/components/FluidSettingsPanel";
 import CoverSearchPanel from "@/components/CoverSearchPanel";
@@ -430,7 +431,6 @@ export default function MusicManager({ onNavigate, fluidSettings: externalSettin
 
   // ── File & UI Settings ──
   const { settings } = useTheme();
-  const animationDuration = getAnimDuration(settings.animationSpeed);
 
   const browse = async () => {
     const p = await window.electronAPI?.dialog.openFolder();
@@ -932,7 +932,7 @@ export default function MusicManager({ onNavigate, fluidSettings: externalSettin
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: animationDuration, ease: EASE_OUT }}
+      transition={getSpringTransition(settings.animationSpeed, "panel")}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -1031,7 +1031,7 @@ export default function MusicManager({ onNavigate, fluidSettings: externalSettin
                 gap: space[3],
               }}
             >
-              <motion.div layout transition={{ duration: 0.25, ease: "easeOut" }} style={{ width: "100%" }}>
+              <motion.div layout transition={springDefault} style={{ width: "100%" }}>
                 <CoverManager
                   coverB64={coverB64}
                   coverPreviewB64={coverPreviewB64}
@@ -1049,7 +1049,7 @@ export default function MusicManager({ onNavigate, fluidSettings: externalSettin
                 />
               </motion.div>
 
-              <motion.div layout transition={{ duration: 0.25, ease: "easeOut" }} style={{ width: "100%" }}>
+              <motion.div layout transition={springDefault} style={{ width: "100%" }}>
                 <TagEditor
                   tagTitle={tagTitle}
                   tagArtist={tagArtist}
@@ -1070,7 +1070,7 @@ export default function MusicManager({ onNavigate, fluidSettings: externalSettin
                 />
               </motion.div>
 
-              <motion.div layout transition={{ duration: 0.25, ease: "easeOut" }} style={{ width: "100%" }}>
+              <motion.div layout transition={springDefault} style={{ width: "100%" }}>
                 <RenamePanel
                   renameName={renameName}
                   setRenameName={setRenameName}

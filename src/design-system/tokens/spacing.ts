@@ -26,18 +26,33 @@ export const space = {
 } as const;
 
 export const radii = {
-  /** 8px — small elements (badges, tags) */
-  sm: 8,
-  /** 14px — small surfaces, inputs, ultra-thin */
-  md: 14,
-  /** 18px — cards, buttons (sm), inputs */
-  lg: 18,
-  /** 22px — panels, buttons (md) */
-  xl: 22,
-  /** 26px — modals, buttons (lg), root window */
-  "2xl": 26,
-  /** 9999px — pill / fully rounded */
+  /** 10px — small elements (tags, chips) */
+  sm: 10,
+  /** 18px — small surfaces, inputs, ultra-thin */
+  md: 18,
+  /** 24px — cards, preset tiles, panels */
+  lg: 24,
+  /** 28px — large panels, cover frames */
+  xl: 28,
+  /** 34px — modals, elevated surfaces */
+  "2xl": 34,
+  /** 9999px — Luma continuous-curvature capsule */
   full: 9999,
+} as const;
+
+/**
+ * Luma continuous-curvature (superellipse) corner tokens.
+ * - squircle: superellipse(2) (n = 4) paired with expanded radii for rich continuous shoulders
+ * - capsule:  superellipse(1.46) (n ≈ 2.75) matching Luma's continuous-curvature capsule LUT
+ * - round:    true circular arc (reserved for 50% circles)
+ */
+export const cornerSmoothing = 2;
+export const capsuleSmoothing = 1.46;
+
+export const cornerShape = {
+  squircle: "var(--corner-shape, superellipse(2))",
+  capsule: "var(--capsule-shape, superellipse(1.46))",
+  round: "round",
 } as const;
 
 export const fontSizes = {

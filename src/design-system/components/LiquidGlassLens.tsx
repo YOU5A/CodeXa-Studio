@@ -11,6 +11,8 @@
 
 import { memo, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { springBouncy, LUMA_SOFT_EASE } from "../animations";
+import { cornerShape } from "../tokens";
 
 export interface LiquidGlassLensProps {
   /** 是否处于激活状态 */
@@ -230,13 +232,8 @@ export const LiquidGlassLens = memo(function LiquidGlassLens({
               scale: isDragging ? [1, 1.03, 1] : 1,
               opacity: 1,
             }}
-            exit={{ scale: 0, opacity: 0, transition: { duration: 0.18, ease: "easeIn" } }}
-            transition={{
-              type: "spring",
-              damping: 20,
-              stiffness: 280,
-              mass: 0.6,
-            }}
+            exit={{ scale: 0, opacity: 0, transition: { duration: 0.17, ease: LUMA_SOFT_EASE } }}
+            transition={springBouncy}
             style={{
               position: "fixed",
               left: x - radius,
@@ -244,6 +241,7 @@ export const LiquidGlassLens = memo(function LiquidGlassLens({
               width: size,
               height: size,
               borderRadius: "50%",
+              cornerShape: cornerShape.round,
               pointerEvents: "none",
               zIndex: 999999,
               willChange: "transform, left, top",
@@ -351,6 +349,7 @@ export const LiquidGlassLens = memo(function LiquidGlassLens({
                 width: "55%",
                 height: "55%",
                 borderRadius: "50%",
+                cornerShape: cornerShape.round,
                 background: "radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 75%)",
                 pointerEvents: "none",
               }}

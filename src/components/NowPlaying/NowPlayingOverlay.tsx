@@ -11,7 +11,7 @@ import { createPortal } from "react-dom";
 import { Maximize, Minimize, Settings, X } from "lucide-react";
 import { Copy } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { GlassButton, GlassTooltip } from "@/design-system";
+import { GlassButton, GlassTooltip, springGentle, LUMA_EASE } from "@/design-system";
 import BottomNotice from "@/components/BottomNotice";
 import { useMusicPlayer } from "@/contexts/MusicPlayerContext";
 import { useLyricManager, loadLyricsSettings, saveLyricsSettings } from "@/lyrics";
@@ -339,6 +339,8 @@ export default function NowPlayingOverlay({ open, onClose }: NowPlayingOverlayPr
     inset: 0,
     zIndex: 1,
     overflow: "hidden",
+    borderRadius: "inherit",
+    cornerShape: "inherit",
     WebkitAppRegion: "no-drag",
     ["--np-glow-rgb" as string]: glowRgb || "var(--accent-rgb)",
     ["--np-cover-rgb" as string]: coverRgb || "var(--accent-rgb)",
@@ -360,8 +362,10 @@ export default function NowPlayingOverlay({ open, onClose }: NowPlayingOverlayPr
             inset: 0,
             zIndex: 200,
             overflow: "hidden",
-            borderRadius: fullscreen ? 0 : "var(--radius)",
-            transition: "border-radius 0.26s cubic-bezier(0.22, 0.61, 0.36, 1)",
+            transform: "translateZ(0)",
+            borderRadius: fullscreen ? 0 : "var(--window-radius)",
+            cornerShape: fullscreen ? undefined : "var(--corner-shape)",
+            transition: "border-radius var(--motion-control, 260ms) var(--motion-ease, cubic-bezier(0.2, 0.88, 0.2, 1))",
           }}
         >
         <motion.div
@@ -370,10 +374,10 @@ export default function NowPlayingOverlay({ open, onClose }: NowPlayingOverlayPr
           aria-modal="true"
           aria-label={T("正在播放", "Now Playing")}
           onMouseMove={npSettings.idleHide ? resetIdleTimer : undefined}
-          // 打开/关闭：纯位移从底部向上展开/向下收起（无透明度/缩放渐变）
+          // 打开/关闭：纯位移从底部向上展开/向下收起（Luma 面板弹簧，无透明度/缩放渐变）
           initial={{ y: "100%" }}
           animate={{ y: open ? 0 : "100%" }}
-          transition={{ type: "tween", duration: 0.38, ease: "easeOut" }}
+          transition={springGentle}
           onAnimationComplete={() => {
             if (!open) setOverlayMounted(false);
           }}
@@ -384,8 +388,8 @@ export default function NowPlayingOverlay({ open, onClose }: NowPlayingOverlayPr
         aria-hidden
         initial={{ opacity: 0 }}
         animate={{ opacity: open ? 1 : 0 }}
-        transition={{ type: "tween", duration: 0.45, ease: "easeOut" }}
-        style={{ position: "absolute", inset: 0, zIndex: 0, background: "#12161f" }}
+        transition={{ duration: 0.42, ease: LUMA_EASE }}
+        style={{ position: "absolute", inset: 0, zIndex: 0, background: "#12161f", borderRadius: "inherit", cornerShape: "inherit", overflow: "hidden" }}
       >
         <NowPlayingBackground
           coverColor={coverColor}
@@ -423,7 +427,7 @@ export default function NowPlayingOverlay({ open, onClose }: NowPlayingOverlayPr
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ type: "tween", duration: 0.34, ease: [0.22, 0.61, 0.36, 1] }}
+            transition={{ duration: 0.26, ease: LUMA_EASE }}
             onPointerDown={() => {
               if (settingsOpen) setSettingsOpen(false);
               if (playlistOpen) setPlaylistOpen(false);
@@ -688,7 +692,7 @@ export default function NowPlayingOverlay({ open, onClose }: NowPlayingOverlayPr
                   // 全屏时在当前字号基础上 +20px，退出全屏回到用户设置
                   fontSize={fullscreen ? npSettings.lyricsFontSize + FULLSCREEN_FONT_BOOST : npSettings.lyricsFontSize}
                   alignmentPercentage={fullscreen ? 50 : undefined}
-                  glowBorderRadius={fullscreen ? 0 : "var(--radius)"}
+                  glowBorderRadius={fullscreen ? 0 : "var(--window-radius)"}
                   useKaraokeLyrics={npSettings.useKaraokeLyrics}
                   karaokeAnimation={npSettings.karaokeAnimation}
                   lyricGlow={npSettings.lyricGlow}

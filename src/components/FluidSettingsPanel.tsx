@@ -239,7 +239,7 @@ const FluidSettingsPanel: FC<FluidSettingsPanelProps> = ({ open, onClose, values
           </h3>
           <GlassPillButton
             onClick={() => onChange({ ...DEFAULT_FLUID_SETTINGS })}
-            style={{ padding: "3px 12px", borderRadius: 14, border: "1px solid var(--border-color)", fontSize: 11, fontWeight: 500 }}
+            style={{ padding: "3px 12px", border: "1px solid var(--border-color)", fontSize: 11, fontWeight: 500 }}
             title={tx.resetTitle}
           >
             {tx.reset}

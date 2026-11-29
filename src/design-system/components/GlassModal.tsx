@@ -13,9 +13,10 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Transition, Variants } from "framer-motion";
 import { GlassSurface } from "./GlassSurface";
-import { glassPopIn } from "../animations";
+import { glassPopIn, LUMA_EASE } from "../animations";
 import { space, zLayers } from "../tokens";
 import { useTheme } from "@/hooks/useTheme";
+import { getSpringTransition, getAnimDuration } from "@/utils/animations";
 
 export interface GlassModalProps {
   children?: ReactNode;
@@ -39,11 +40,15 @@ export function GlassModal({
 }: GlassModalProps) {
   const { settings } = useTheme();
   
-  const modalTransition: Transition = useMemo(() => {
-    if (settings.animationSpeed === "off") return { duration: 0 };
-    // Use lighter spring for faster/smoother modal entrance
-    if (settings.animationSpeed === "fast") return { type: "spring", stiffness: 350, damping: 28, mass: 0.6 };
-    return { type: "spring", stiffness: 260, damping: 28, mass: 0.7 };
+  const modalTransition: Transition = useMemo(
+    () => getSpringTransition(settings.animationSpeed, "pop"),
+    [settings.animationSpeed]
+  );
+
+  const backdropTransition: Transition = useMemo(() => {
+    const dur = getAnimDuration(settings.animationSpeed);
+    if (dur === 0) return { duration: 0 };
+    return { duration: Math.min(0.26, dur), ease: LUMA_EASE };
   }, [settings.animationSpeed]);
 
   useEffect(() => {
@@ -72,7 +77,7 @@ export function GlassModal({
           initial={noAnimation ? undefined : "hidden"}
           animate={noAnimation ? undefined : "visible"}
           exit={noAnimation ? undefined : "exit"}
-          transition={noAnimation ? undefined : modalTransition}
+          transition={noAnimation ? undefined : backdropTransition}
           style={{
             position: "fixed", inset: 0, zIndex: zLayers.modal,
             display: "flex", alignItems: "center", justifyContent: "center",
@@ -80,7 +85,7 @@ export function GlassModal({
             // Static backdrop blur — not animated, avoids repaint storms
             backdropFilter: "blur(12px) saturate(180%)",
             WebkitBackdropFilter: "blur(12px) saturate(180%)",
-            borderRadius: "var(--radius)", overflow: "hidden",
+            borderRadius: "var(--window-radius)", overflow: "hidden",
             // Hint browser to create compositor layer for smooth fade
             willChange: noAnimation ? "auto" : "opacity",
           }}

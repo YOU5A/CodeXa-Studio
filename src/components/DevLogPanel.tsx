@@ -30,7 +30,7 @@ export function DevLogPanel({ errorStack }: DevLogPanelProps) {
       style={{
         position: 'relative',
         maxWidth: 500,
-        borderRadius: 8,
+        borderRadius: 14,
         overflow: 'hidden',
       }}
     >
@@ -43,6 +43,7 @@ export function DevLogPanel({ errorStack }: DevLogPanelProps) {
           pointerEvents: 'none',
           zIndex: 0,
           borderRadius: 'inherit',
+          cornerShape: 'inherit',
         }}
       />
       <details style={{

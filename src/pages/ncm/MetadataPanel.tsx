@@ -2,6 +2,7 @@ import { Music, Image, Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { GlassCard, GlassToggle } from "@/design-system/components";
 import { fontSizes } from "@/design-system/tokens";
+import { springDefault, LUMA_EASE } from "@/design-system/animations";
 import type { NcmMetadataPanelProps } from "./types";
 
 function fmtDuration(ms: number): string {
@@ -47,7 +48,7 @@ export default function MetadataPanel({
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
+              transition={springDefault}
               style={{ padding: 12 }}
             >
               <div style={{ display: "flex", gap: 12 }}>
@@ -59,14 +60,14 @@ export default function MetadataPanel({
                     decoding="async"
                     loading="eager"
                     style={{
-                      width: 80, height: 80, borderRadius: 8,
+                      width: 80, height: 80, borderRadius: 14,
                       objectFit: "cover", flexShrink: 0,
                       border: "1px solid var(--border-color)",
                     }}
                   />
                 ) : (
                   <div style={{
-                    width: 80, height: 80, borderRadius: 8, flexShrink: 0,
+                    width: 80, height: 80, borderRadius: 14, flexShrink: 0,
                     background: "var(--surface-bg)", border: "1px solid var(--border-color)",
                     display: "flex", alignItems: "center", justifyContent: "center",
                   }}>
@@ -115,7 +116,7 @@ export default function MetadataPanel({
                   <span style={{
                     color: "var(--text-primary)", fontSize: fontSizes.xs,
                     background: "var(--glass-vision-active)", padding: "1px 6px",
-                    borderRadius: 4, display: "inline-block", width: "fit-content",
+                    borderRadius: 8, display: "inline-block", width: "fit-content",
                     boxShadow: "0 0 0 1px var(--glass-vision-border)",
                   }}>
                     {info?.format || "?"}
@@ -129,13 +130,13 @@ export default function MetadataPanel({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
+              transition={{ duration: 0.17, ease: LUMA_EASE }}
               style={{
                 padding: 12, display: "flex", gap: 12, alignItems: "center",
               }}
             >
               <div style={{
-                width: 80, height: 80, borderRadius: 8, flexShrink: 0,
+                width: 80, height: 80, borderRadius: 14, flexShrink: 0,
                 background: "var(--surface-bg-hover)", border: "1px solid var(--border-color)",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 opacity: 0.5,
@@ -154,7 +155,7 @@ export default function MetadataPanel({
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
+              transition={springDefault}
               style={{
                 padding: 24, textAlign: "center",
                 color: "var(--text-tertiary)", fontSize: fontSizes.sm,

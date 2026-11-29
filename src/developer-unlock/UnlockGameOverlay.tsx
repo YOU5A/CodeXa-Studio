@@ -491,7 +491,7 @@ export function UnlockGameOverlay({ onSuccess, onClose, onStartArrival }: Unlock
     backdropFilter: "blur(6px)",
     WebkitBackdropFilter: "blur(6px)",
     overflow: "hidden",
-    borderRadius: "var(--radius)",
+    borderRadius: "var(--window-radius)",
     WebkitAppRegion: "no-drag",
     transition: "backdrop-filter 0.5s ease-out, opacity 0.5s ease-out",
   } as React.CSSProperties;
@@ -653,6 +653,10 @@ export function UnlockGameOverlay({ onSuccess, onClose, onStartArrival }: Unlock
                   position: "absolute",
                   inset: 0,
                   margin: "auto",
+                  cornerShape:
+                    successPhase === "dissolve" || successPhase === "sphere_form"
+                      ? "round"
+                      : "var(--capsule-shape)",
                   background:
                     "radial-gradient(circle at 38% 32%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.08) 55%, rgba(255,255,255,0.01) 100%)",
                   backdropFilter: "blur(20px)",

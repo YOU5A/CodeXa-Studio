@@ -18,7 +18,6 @@ const themePillStyle: React.CSSProperties = {
   alignItems: "center",
   gap: 8,
   padding: "5px 12px",
-  borderRadius: 20,
   border: "1.5px solid var(--border-color)",
   background: "transparent",
   color: "var(--text-secondary)",

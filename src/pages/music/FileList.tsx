@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { Music, Search, X, Volume2, LocateFixed } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { GlassButton, GlassCard, GlassScrollArea, GlassInput, GlassTooltip } from "@/design-system/components";
-import { fontSizes, space, radii } from "@/design-system/tokens";
+import { fontSizes, space, radii, cornerShape } from "@/design-system/tokens";
 import type { FileListProps } from "./types";
 
 function updateItemGlow(el: HTMLElement, cx: number, cy: number) {
@@ -29,6 +29,7 @@ function ItemGlow() {
           position: "absolute",
           inset: 0,
           borderRadius: "inherit",
+          cornerShape: "inherit",
           boxShadow: "inset 0 1px 1px 0 rgba(255, 255, 255, 0.42)",
           background: "linear-gradient(180deg, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.08) 35%, rgba(255,255,255,0.01) 70%, transparent 100%)",
           pointerEvents: "none",
@@ -44,6 +45,7 @@ function ItemGlow() {
           position: "absolute",
           inset: 0,
           borderRadius: "inherit",
+          cornerShape: "inherit",
           padding: 1,
           zIndex: 1,
           background: "var(--glass-dispersion-rim)",
@@ -67,6 +69,7 @@ function ItemGlow() {
           opacity: "var(--btn-go, 0)",
           transition: "opacity 0.25s ease-out",
           borderRadius: "inherit",
+          cornerShape: "inherit",
         }}
       />
       {/* 鼠标跟随漫射光晕 (Diffuse Flare) */}
@@ -81,6 +84,7 @@ function ItemGlow() {
           opacity: "var(--btn-go, 0)",
           transition: "opacity 0.35s ease-out",
           borderRadius: "inherit",
+          cornerShape: "inherit",
         }}
       />
     </>
@@ -402,7 +406,8 @@ export default function FileList({
                 justifyContent: "space-between",
                 gap: space[2],
                 padding: "7px 14px",
-                borderRadius: 9999,
+                borderRadius: radii.full,
+                cornerShape: cornerShape.capsule,
                 cursor: "pointer",
                 fontSize: fontSizes.xs,
                 background: isSelected ? "var(--glass-vision-active)" : "transparent",
@@ -544,7 +549,7 @@ export default function FileList({
                   width: 32,
                   height: 32,
                   minWidth: 32,
-                  borderRadius: radii.full,
+                  borderRadius: "50%",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",

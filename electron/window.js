@@ -14,6 +14,7 @@ function createWindow({ electronSettings, saveElectronSettings, isQuittingRef, m
     backgroundColor: "#00000000",
     titleBarStyle: "hidden",
     shadow: false,
+    roundedCorners: false,
     icon: isDev
       ? path.join(__dirname, "..", "icon.ico")
       : path.join(process.resourcesPath, "icon.ico"),

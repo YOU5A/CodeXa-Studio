@@ -15,8 +15,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { Transition } from "framer-motion";
 import { ChevronDown, RotateCcw } from "lucide-react";
 import { GlassPillButton } from "./GlassPillButton";
-import { space, radii, fontSizes, zLayers } from "../tokens";
+import { space, radii, cornerShape, fontSizes, zLayers } from "../tokens";
 import { useTheme } from "@/hooks/useTheme";
+import { getSpringTransition } from "@/utils/animations";
 
 export interface SelectOption {
   value: string;
@@ -55,11 +56,10 @@ export function GlassSelect({
   resetLabel,
 }: GlassSelectProps) {
   const { settings } = useTheme();
-  const dropdownTransition: Transition = useMemo(() => {
-    if (settings.animationSpeed === "off") return { duration: 0 };
-    if (settings.animationSpeed === "normal") return { type: "spring", stiffness: 250, damping: 28, mass: 0.7 };
-    return { type: "spring", stiffness: 400, damping: 30, mass: 0.6 };
-  }, [settings.animationSpeed]);
+  const dropdownTransition: Transition = useMemo(
+    () => getSpringTransition(settings.animationSpeed, "snappy"),
+    [settings.animationSpeed]
+  );
 
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -138,7 +138,8 @@ export function GlassSelect({
     background: "linear-gradient(var(--glass-angle, 135deg), rgba(var(--glass-glow-rgb,255,255,255),0.12) 0%, rgba(var(--glass-glow-rgb,255,255,255),0.03) 45%, rgba(var(--glass-glow-rgb,255,255,255),0.01) 70%, rgba(var(--glass-glow-rgb,255,255,255),0.05) 100%), transparent",
     color: value ? "var(--text-primary)" : "var(--text-tertiary)",
     border: "none",
-    borderRadius: "calc(var(--radius) * 1.0)",
+    borderRadius: radii.full,
+    cornerShape: cornerShape.capsule,
     padding: "7px 16px",
     fontSize: fontSizes.sm,
     fontWeight: 500,
@@ -252,7 +253,6 @@ export function GlassSelect({
               gap: 6,
               width: "100%",
               padding: "6px 0",
-              borderRadius: 16,
               fontSize: 11,
               fontWeight: 500,
             }}

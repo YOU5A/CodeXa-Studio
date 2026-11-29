@@ -22,7 +22,7 @@ export default function ConfirmDialog() {
           <div style={{ display: "flex", alignItems: "flex-start", gap: 14 }}>
             {pending.danger && (
               <div style={{
-                width: 40, height: 40, borderRadius: 12,
+                width: 40, height: 40, borderRadius: 16,
                 background: "rgba(231,76,60,0.12)",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 flexShrink: 0,

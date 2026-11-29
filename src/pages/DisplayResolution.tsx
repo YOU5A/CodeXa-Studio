@@ -9,6 +9,7 @@ import {
   GlassSelect,
 } from "@/design-system/components";
 import { fontSizes, radii, space } from "@/design-system/tokens";
+import { springSnappy } from "@/design-system/animations";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/contexts/ToastContext";
 import PageLayout from "@/components/PageLayout";
@@ -21,7 +22,7 @@ const DISPLAY_CACHE_KEY = "codexa-display-resolution-cache";
 
 function readDisplayCache(): DisplayInfo[] {
   try {
-    const value = JSON.parse(sessionStorage.getItem(DISPLAY_CACHE_KEY) || "[]");
+    const value = JSON.parse(localStorage.getItem(DISPLAY_CACHE_KEY) || "[]");
     return Array.isArray(value) ? value : [];
   } catch {
     return [];
@@ -145,7 +146,7 @@ export default function DisplayResolution() {
       ]);
       const next = Array.isArray(raw?.displays) ? raw.displays : [];
       setDisplays(next);
-      if (next.length > 0) sessionStorage.setItem(DISPLAY_CACHE_KEY, JSON.stringify(next));
+      if (next.length > 0) localStorage.setItem(DISPLAY_CACHE_KEY, JSON.stringify(next));
       setSelectedIndex((index) => Math.min(index, Math.max(0, next.length - 1)));
       if (raw?.error && next.length === 0) {
         setLoadError(raw.error);
@@ -162,8 +163,7 @@ export default function DisplayResolution() {
   }, [showToast, tx.detectFailed]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => void detect(), 0);
-    return () => window.clearTimeout(timer);
+    void detect();
   }, [detect]);
 
   useEffect(() => {
@@ -275,7 +275,7 @@ export default function DisplayResolution() {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", minHeight: 300, padding: 24 }}>
         <GlassEmptyState
           style={{ minWidth: 320, borderRadius: "var(--radius)" }}
-          icon={<motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.6, ease: "linear" }} style={{ width: 36, height: 36, borderRadius: "50%", border: "3px solid var(--border-color)", borderTopColor: "var(--accent)" }} />}
+          icon={<motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.6, ease: "linear" }} style={{ width: 36, height: 36, borderRadius: "50%", cornerShape: "round", border: "3px solid var(--border-color)", borderTopColor: "var(--accent)" }} />}
           title="加载中…"
         />
       </div>
@@ -298,14 +298,9 @@ export default function DisplayResolution() {
       <div style={{ display: "flex", flexDirection: "column", gap: space[4], paddingBottom: 72 }}>
         <GlassCard>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: space[4], flexWrap: "wrap" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: space[3] }}>
-              <div style={{ width: 48, height: 48, borderRadius: radii.lg, display: "grid", placeItems: "center", background: "var(--accent-bg)", color: "var(--accent)", boxShadow: "0 0 24px rgba(var(--accent-rgb), .18)" }}>
-                <Monitor size={24} />
-              </div>
-              <div>
-                <h3 style={{ margin: 0, fontSize: fontSizes.md, fontWeight: 600 }}>{tx.monitors}</h3>
-                <div style={{ color: "var(--text-tertiary)", fontSize: fontSizes.xs, marginTop: 3 }}>{tx.safe}</div>
-              </div>
+            <div>
+              <h3 style={{ margin: 0, fontSize: fontSizes.md, fontWeight: 600 }}>{tx.monitors}</h3>
+              <div style={{ color: "var(--text-tertiary)", fontSize: fontSizes.xs, marginTop: 3 }}>{tx.safe}</div>
             </div>
             {displays.length > 0 && (
               <GlassSelect
@@ -377,7 +372,7 @@ export default function DisplayResolution() {
                               boxShadow: "var(--glass-lens-inner-shadow), 0 1px 3px rgba(0,0,0,0.04)",
                             }
                       }
-                      transition={{ type: "tween", duration: 0.2, ease: "easeOut" }}
+                      transition={springSnappy}
                       style={{ position: "relative", overflow: "hidden", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 4, minHeight: 84, padding: `${space[3]}px ${space[4]}px`, borderRadius: radii.lg, border: "1.5px solid var(--border-color)", background: "var(--bg-tertiary)", color: "var(--text-primary)", cursor: supported && !applying ? "pointer" : "not-allowed", opacity: supported ? 1 : .48, textAlign: "left", fontFamily: "inherit" }}
                     >
                       <span style={{ fontSize: fontSizes.lg, fontWeight: 700, fontVariantNumeric: "tabular-nums", color: active ? "var(--accent)" : "var(--text-primary)" }}>{preset.label[lang]}</span>

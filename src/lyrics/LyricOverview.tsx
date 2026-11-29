@@ -90,7 +90,7 @@ export default function LyricOverview({ lines, currentLineIndex, onJump, noLyric
         gap: 2,
         background: "rgba(128,128,128,0.06)",
         borderLeft: "1px solid var(--border-color)",
-        borderRadius: 10,
+        borderRadius: 16,
         zIndex: 2,
       }}
     >
@@ -119,7 +119,7 @@ export default function LyricOverview({ lines, currentLineIndex, onJump, noLyric
               overflow: "hidden",
               textOverflow: "ellipsis",
               cursor: "pointer",
-              borderRadius: 6,
+              borderRadius: 10,
               padding: "0 6px",
               color: line.isInterlude
                 ? "var(--text-tertiary)"

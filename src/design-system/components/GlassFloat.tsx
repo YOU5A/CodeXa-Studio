@@ -17,7 +17,7 @@ import { useState, useRef, useCallback, useEffect, type ReactNode } from "react"
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { GlassSurface } from "./GlassSurface";
-import { glassPopIn } from "../animations";
+import { glassPopIn, scaleBounce } from "../animations";
 import { zLayers } from "../tokens";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -46,7 +46,7 @@ function CloseDot({ onClick }: { onClick: () => void }) {
       aria-label="Close"
       style={{
         width: DOT, height: DOT, minWidth: DOT, minHeight: DOT,
-        borderRadius: "50%", border: "none", padding: 0,
+        borderRadius: "50%", cornerShape: "round", border: "none", padding: 0,
         cursor: "default",
         background: "#FF5F57",
         position: "relative", flexShrink: 0,
@@ -167,6 +167,8 @@ export function GlassFloat({
     };
   }, [width, height, savePos]);
 
+  const effectiveRadius = Math.round(settings.borderRadius * 1.35);
+
   const content = (
     <AnimatePresence>
       {open && (
@@ -176,18 +178,13 @@ export function GlassFloat({
           initial="hidden"
           animate="visible"
           exit="exit"
-          transition={{
-            type: "spring",
-            stiffness: 280,
-            damping: 30,
-            mass: 0.7,
-          }}
+          transition={scaleBounce}
           style={{
             position: "fixed",
             left: pos.x, top: pos.y,
             zIndex: zLayers.overlay,
             width, height,
-            borderRadius: settings.borderRadius,
+            borderRadius: effectiveRadius,
             overflow: "hidden",
             backdropFilter: "blur(32px) saturate(1.8)",
             WebkitBackdropFilter: "blur(32px) saturate(1.8)",
@@ -203,7 +200,7 @@ export function GlassFloat({
             style={{
               padding: "10px 12px 0",
               display: "flex", flexDirection: "column",
-              borderRadius: settings.borderRadius,
+              borderRadius: effectiveRadius,
               height: "100%", cursor: "grab",
               position: "relative",
             } as React.CSSProperties}
@@ -229,7 +226,7 @@ export function GlassFloat({
             {/* Content */}
             <div style={{
               flex: 1, overflow: "hidden",
-              borderRadius: `0 0 ${settings.borderRadius}px ${settings.borderRadius}px`,
+              borderRadius: `0 0 ${effectiveRadius}px ${effectiveRadius}px`,
             }}>
               {children}
             </div>

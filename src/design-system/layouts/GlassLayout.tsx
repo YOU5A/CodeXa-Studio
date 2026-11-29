@@ -21,6 +21,9 @@ export function GlassLayout({
         position: "relative",
         width: "100%",
         height: "100%",
+        borderRadius: "var(--window-radius)",
+        cornerShape: "var(--corner-shape)",
+        overflow: "hidden",
         isolation: "isolate",
       }}
     >

@@ -21,6 +21,9 @@ export {
   getBackdropFilter,
   space,
   radii,
+  cornerSmoothing,
+  capsuleSmoothing,
+  cornerShape,
   fontSizes,
   iconSizes,
   zLayers,
@@ -33,6 +36,8 @@ export type { GlassMaterial, GlassSeed } from './materials';
 
 /* ??? Animations ??? */
 export {
+  LUMA_EASE,
+  LUMA_SOFT_EASE,
   springDefault,
   springSnappy,
   springBouncy,

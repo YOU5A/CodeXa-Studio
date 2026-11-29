@@ -2,6 +2,7 @@ import { FileAudio, CheckSquare, Square } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { GlassCard, GlassButton, GlassScrollArea } from "@/design-system/components";
 import { fontSizes } from "@/design-system/tokens";
+import { springDefault } from "@/design-system/animations";
 import type { NcmFileListProps } from "./types";
 
 function updateItemGlow(el: HTMLElement, cx: number, cy: number) {
@@ -28,6 +29,7 @@ function ItemGlow() {
           position: "absolute",
           inset: 0,
           borderRadius: "inherit",
+          cornerShape: "inherit",
           background: `radial-gradient(220px 32px at var(--btn-gx, 50%) 0%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.08) 55%, transparent 100%)`,
           pointerEvents: "none",
           zIndex: 1,
@@ -42,6 +44,7 @@ function ItemGlow() {
           position: "absolute",
           inset: 0,
           borderRadius: "inherit",
+          cornerShape: "inherit",
           padding: 1,
           zIndex: 1,
           background: `radial-gradient(180px circle at var(--btn-gx, 50%) var(--btn-gy, 50%), var(--glass-fresnel-rim, rgba(255, 255, 255, 0.65)) 0%, var(--glass-fresnel-soft, rgba(255, 255, 255, 0.25)) 35%, rgba(255, 255, 255, 0.06) 65%, transparent 80%)`,
@@ -65,6 +68,7 @@ function ItemGlow() {
           opacity: "var(--btn-go, 0)",
           transition: "opacity 0.25s ease-out",
           borderRadius: "inherit",
+          cornerShape: "inherit",
         }}
       />
       {/* 鼠标跟随漫射光晕 (Diffuse Flare) */}
@@ -79,6 +83,7 @@ function ItemGlow() {
           opacity: "var(--btn-go, 0)",
           transition: "opacity 0.35s ease-out",
           borderRadius: "inherit",
+          cornerShape: "inherit",
         }}
       />
     </>
@@ -132,7 +137,7 @@ export default function FileList({
               initial={{ opacity: 0, filter: "blur(6px)", y: -4 }}
               animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
               exit={{ opacity: 0, filter: "blur(6px)", y: -4 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
+              transition={springDefault}
             >
             <div
               className={`music-file-item${isSelected ? " selected" : ""}`}
@@ -148,6 +153,7 @@ export default function FileList({
                 gap: 6,
                 padding: "7px 14px",
                 borderRadius: 9999,
+                cornerShape: "var(--capsule-shape, superellipse(1.46))",
                 cursor: "pointer",
                 fontSize: fontSizes.xs,
                 background: isSelected ? "var(--glass-vision-active)" : "transparent",

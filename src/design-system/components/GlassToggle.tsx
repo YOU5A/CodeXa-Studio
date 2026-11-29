@@ -7,6 +7,8 @@
 
 import { useState, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
+import { springSnappy } from "../animations";
+import { cornerShape } from "../tokens";
 
 export interface GlassToggleProps {
   active: boolean;
@@ -87,6 +89,7 @@ export function GlassToggle({
         width: cfg.width,
         height: cfg.height,
         borderRadius: cfg.radius,
+        cornerShape: cornerShape.capsule,
         padding: `0 ${cfg.pad}px`,
         cursor: disabled ? "not-allowed" : "pointer",
         flexShrink: 0,
@@ -120,15 +123,17 @@ export function GlassToggle({
           opacity: "var(--tg-go, 0)",
           transition: "opacity 0.4s ease-out",
           borderRadius: "inherit",
+          cornerShape: "inherit",
         }}
       />
       <motion.div
         animate={{ x: active ? knobTravel : 0 }}
-        transition={{ type: "spring", stiffness: 500, damping: 30, mass: 0.8 }}
+        transition={springSnappy}
         style={{
           width: cfg.knob,
           height: cfg.knob,
           borderRadius: "50%",
+          cornerShape: cornerShape.round,
           background: "white",
           boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
           flexShrink: 0,

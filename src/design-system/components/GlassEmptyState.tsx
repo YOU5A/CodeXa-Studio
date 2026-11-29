@@ -35,7 +35,7 @@ export function GlassEmptyState({ icon, title, description, action, style }: Gla
         justifyContent: "center",
         padding: `${space[8]}px ${space[5]}px`,
         textAlign: "center",
-        borderRadius: 12,
+        borderRadius: 24,
         ...style,
       }}
     >

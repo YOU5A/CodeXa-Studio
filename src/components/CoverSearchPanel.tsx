@@ -18,6 +18,8 @@ import {
   space,
   fontSizes,
   radii,
+  springDefault,
+  springSnappy,
 } from "@/design-system";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/contexts/ToastContext";
@@ -313,7 +315,7 @@ const CoverSearchPanel: FC<CoverSearchPanelProps> = ({
                   key={item.coverUrl + idx}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.03, duration: 0.25 }}
+                  transition={{ ...springSnappy, delay: idx * 0.03 }}
                   onClick={() => setSelected(isSel ? null : item)}
                   style={{
                     cursor: "pointer",
@@ -362,7 +364,7 @@ const CoverSearchPanel: FC<CoverSearchPanelProps> = ({
                   {isSel && (
                     <div style={{
                       position: "absolute", top: 6, right: 6,
-                      width: 22, height: 22, borderRadius: "50%",
+                      width: 22, height: 22, borderRadius: "50%", cornerShape: "round",
                       background: "var(--accent)",
                       display: "flex", alignItems: "center", justifyContent: "center",
                     }}>
@@ -381,7 +383,7 @@ const CoverSearchPanel: FC<CoverSearchPanelProps> = ({
               initial={{ height: 0, opacity: 0, marginTop: 0 }}
               animate={{ height: "auto", opacity: 1, marginTop: 0 }}
               exit={{ height: 0, opacity: 0, marginTop: 0 }}
-              transition={{ duration: 0.25, ease: "linear" }}
+              transition={springDefault}
               style={{ overflow: "hidden" }}
             >
               <div style={{

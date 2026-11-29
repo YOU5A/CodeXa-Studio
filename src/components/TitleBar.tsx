@@ -107,6 +107,7 @@ function TrafficLightDot({
         minWidth: DOT_SIZE,
         minHeight: DOT_SIZE,
         borderRadius: "50%",
+        cornerShape: "round",
         border: "none",
         padding: 0,
         cursor: "default",

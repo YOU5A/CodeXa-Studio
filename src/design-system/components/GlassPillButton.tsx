@@ -7,6 +7,7 @@
 
 import { useCallback, useRef, useEffect, type ReactNode } from "react";
 import { isMouseOverElement, getGlobalMousePos } from "@/utils/mouseTracker";
+import { radii, cornerShape } from "../tokens";
 
 export interface GlassPillButtonProps {
   children?: ReactNode;
@@ -116,7 +117,8 @@ export function GlassPillButton({
       title={title}
       style={{
         padding: "5px 14px",
-        borderRadius: "calc(var(--radius) * 1.0)",
+        borderRadius: radii.full,
+        cornerShape: cornerShape.capsule,
         border: "none",
         background: active
           ? "var(--glass-vision-active)"
@@ -139,6 +141,18 @@ export function GlassPillButton({
         fontFamily: "inherit",
         outline: "none",
         ...style,
+        ...(style?.borderRadius !== undefined && !style?.cornerShape
+          ? {
+              cornerShape:
+                style.borderRadius === "50%"
+                  ? cornerShape.round
+                  : style.borderRadius === radii.full ||
+                    style.borderRadius === "9999px" ||
+                    style.borderRadius === "100px"
+                    ? cornerShape.capsule
+                    : cornerShape.squircle,
+            }
+          : {}),
       } as React.CSSProperties}
     >
       <span className="theme-pill-glow" />

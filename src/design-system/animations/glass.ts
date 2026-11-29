@@ -1,8 +1,8 @@
 ﻿/**
- * Liquid Glass Motion Presets
+ * Liquid Glass Motion Presets (Luma Spring Physics)
  *
- * Apple-style glass animations for entrance, hover, press, and transitions.
- * All presets use Framer Motion spring physics for natural, fluid motion.
+ * Uses Luma's spring physics (underdamped stepSpring and critically damped
+ * jackalSmooth) for natural, responsive motion across glass surfaces.
  *
  * Performance: Filter blur() animation is omitted — it forces expensive GPU
  * repaints on every frame. Blur is handled by static backdrop-filter layers.
@@ -11,28 +11,26 @@
  */
 
 import type { Transition, Variants, TargetAndTransition } from "framer-motion";
+import {
+  LUMA_EASE,
+  LUMA_SOFT_EASE,
+  springDefault,
+  springSnappy,
+  springGentle,
+  scaleBounce,
+} from "./springs";
 
 /* ─── Shared Spring Configs ─── */
 
-const springEntrance: Transition = {
-  type: "spring",
-  stiffness: 280,
-  damping: 32,
-  mass: 0.9,
-};
+const springEntrance: Transition = springDefault;
 
-const springInteractive: Transition = {
-  type: "spring",
-  stiffness: 420,
-  damping: 34,
-  mass: 0.7,
-};
+const springInteractive: Transition = springSnappy;
 
 const springPress: Transition = {
   type: "spring",
-  stiffness: 550,
-  damping: 38,
-  mass: 0.5,
+  stiffness: 784,
+  damping: 50,
+  mass: 1,
 };
 
 /* ─── Glass Entrance Variants ─── */
@@ -40,7 +38,6 @@ const springPress: Transition = {
 /**
  * Standard glass surface entrance — fade + slight scale + subtle Y slide.
  * For cards, panels, and general content surfaces.
- * Uses staggered children for nested content reveal.
  */
 export const glassEntrance: Variants = {
   hidden: {
@@ -61,13 +58,12 @@ export const glassEntrance: Variants = {
     opacity: 0,
     scale: 0.98,
     y: -4,
-    transition: { duration: 0.15, ease: "easeIn" as const } satisfies Transition,
+    transition: { duration: 0.17, ease: LUMA_SOFT_EASE } satisfies Transition,
   },
 };
 
 /**
- * Gentle glass reveal — slower, more dramatic entrance for hero surfaces.
- * Higher scale range, longer duration.
+ * Gentle glass reveal — slower, smoother entrance for hero surfaces.
  */
 export const glassReveal: Variants = {
   hidden: {
@@ -80,23 +76,20 @@ export const glassReveal: Variants = {
     scale: 1,
     y: 0,
     transition: {
-      type: "spring",
-      stiffness: 180,
-      damping: 26,
-      mass: 1,
-      staggerChildren: 0.06,
+      ...springGentle,
+      staggerChildren: 0.05,
     } satisfies Transition,
   },
   exit: {
     opacity: 0,
     scale: 0.96,
-    transition: { duration: 0.2, ease: "easeIn" as const } satisfies Transition,
+    transition: { duration: 0.17, ease: LUMA_SOFT_EASE } satisfies Transition,
   },
 };
 
 /**
  * Pop-in entrance for modals, dialogs, and overlays.
- * Quick scale bounce — no blur for performance.
+ * Uses Luma underdamped pop spring — no blur for performance.
  */
 export const glassPopIn: Variants = {
   hidden: {
@@ -108,17 +101,12 @@ export const glassPopIn: Variants = {
     opacity: 1,
     scale: 1,
     y: 0,
-    transition: {
-      type: "spring",
-      stiffness: 320,
-      damping: 26,
-      mass: 0.8,
-    } satisfies Transition,
+    transition: scaleBounce,
   },
   exit: {
     opacity: 0,
     scale: 0.93,
-    transition: { duration: 0.15, ease: "easeIn" as const } satisfies Transition,
+    transition: { duration: 0.17, ease: LUMA_SOFT_EASE } satisfies Transition,
   },
 };
 
@@ -126,7 +114,6 @@ export const glassPopIn: Variants = {
 
 /**
  * Subtle glass hover — gentle scale + shadow lift + border glow.
- * For cards and interactive glass surfaces.
  */
 export const glassHover: {
   whileHover: TargetAndTransition;
@@ -171,7 +158,6 @@ export const glassLift: {
 
 /**
  * Ghost hover — minimal feedback for subtle interactive areas.
- * No scale change, just a background tint shift.
  */
 export const glassGhostHover: {
   whileHover: TargetAndTransition;
@@ -179,11 +165,11 @@ export const glassGhostHover: {
 } = {
   whileHover: {
     background: "var(--bg-elevated)",
-    transition: { duration: 0.15, ease: "easeOut" },
+    transition: { duration: 0.17, ease: LUMA_EASE },
   },
   whileTap: {
     background: "var(--bg-tertiary)",
-    transition: { duration: 0.08, ease: "easeOut" },
+    transition: { duration: 0.1, ease: LUMA_SOFT_EASE },
   },
 };
 
@@ -191,7 +177,6 @@ export const glassGhostHover: {
 
 /**
  * Standard glass press — subtle scale down + shadow collapse.
- * For buttons, toggles, and tappable elements.
  */
 export const glassPress: {
   whileTap: TargetAndTransition;
@@ -222,8 +207,7 @@ export const glassPressDeep: {
 /* ─── Page Transition Variants ─── */
 
 /**
- * Smooth page transition — crossfade with subtle slide.
- * For route-level page switching as seen in App.tsx.
+ * Smooth page transition — Luma spring slide + crossfade.
  */
 export const pageTransition: Variants = {
   initial: {
@@ -234,23 +218,24 @@ export const pageTransition: Variants = {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.25,
-      ease: [0.16, 1, 0.3, 1],
+      type: "spring",
+      stiffness: 320,
+      damping: 32,
+      mass: 1,
     } satisfies Transition,
   },
   exit: {
     opacity: 0,
     y: -6,
     transition: {
-      duration: 0.18,
-      ease: "easeIn",
+      duration: 0.17,
+      ease: LUMA_SOFT_EASE,
     } satisfies Transition,
   },
 };
 
 /**
  * Content swap transition — for inline content changes within a page.
- * Pure crossfade, no movement — keeps layout stable.
  */
 export const contentTransition: Variants = {
   initial: {
@@ -259,15 +244,15 @@ export const contentTransition: Variants = {
   animate: {
     opacity: 1,
     transition: {
-      duration: 0.2,
-      ease: [0.16, 1, 0.3, 1],
+      duration: 0.26,
+      ease: LUMA_EASE,
     } satisfies Transition,
   },
   exit: {
     opacity: 0,
     transition: {
-      duration: 0.12,
-      ease: "easeIn",
+      duration: 0.17,
+      ease: LUMA_SOFT_EASE,
     } satisfies Transition,
   },
 };
@@ -275,21 +260,16 @@ export const contentTransition: Variants = {
 /* ─── Glass Focus Ring ─── */
 
 /**
- * Focus ring animation — subtle glow pulse for input focus states.
+ * Focus ring animation — subtle glow pulse with Luma spring physics.
  */
 export const glassFocusRing: TargetAndTransition = {
   borderColor: "var(--accent)",
   boxShadow: "0 0 0 3px var(--accent-bg), 0 0 16px rgba(99,102,241,0.08)",
-  transition: {
-    type: "spring",
-    stiffness: 400,
-    damping: 30,
-    mass: 0.6,
-  },
+  transition: springInteractive,
 };
 
 export const glassFocusRingOut: TargetAndTransition = {
   borderColor: "var(--border-color)",
   boxShadow: "none",
-  transition: { duration: 0.2, ease: "easeOut" },
+  transition: { duration: 0.17, ease: LUMA_EASE },
 };

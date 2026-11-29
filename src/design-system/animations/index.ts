@@ -1,4 +1,6 @@
 export {
+  LUMA_EASE,
+  LUMA_SOFT_EASE,
   springDefault,
   springSnappy,
   springBouncy,

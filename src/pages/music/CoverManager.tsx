@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Music, ChevronUp, Globe, Image, Save, Trash2, Check, X } from "lucide-react";
 import { GlassCard, GlassButton, GlassTooltip } from "@/design-system/components";
 import { radii, space, fontSizes } from "@/design-system/tokens";
+import { springDefault, springSnappy } from "@/design-system/animations";
 import type { CoverManagerProps } from "./types";
 
 export default function CoverManager(props: CoverManagerProps) {
@@ -106,7 +107,8 @@ export default function CoverManager(props: CoverManagerProps) {
               style={{
                 width: 34,
                 height: 22,
-                borderRadius: 11,
+                borderRadius: 9999,
+                cornerShape: "var(--capsule-shape, superellipse(1.46))",
                 border: "1px solid rgba(255,255,255,0.10)",
                 background: btnHover ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.35)",
                 backdropFilter: "blur(14px) saturate(1.6)",
@@ -127,7 +129,7 @@ export default function CoverManager(props: CoverManagerProps) {
             >
               <motion.div
                 animate={{ rotate: menuOpen ? 180 : 0 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
+                transition={springSnappy}
                 style={{ display: "flex", alignItems: "center", justifyContent: "center" }}
               >
                 <ChevronUp size={14} style={{ color: "rgba(255,255,255,0.75)" }} />
@@ -146,7 +148,7 @@ export default function CoverManager(props: CoverManagerProps) {
             initial={{ opacity: 0, height: 0, scale: 0.96 }}
             animate={{ opacity: 1, height: "auto", scale: 1 }}
             exit={{ opacity: 0, height: 0, scale: 0.96 }}
-            transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+            transition={springDefault}
             style={{
               width: "100%",
               overflow: "hidden",

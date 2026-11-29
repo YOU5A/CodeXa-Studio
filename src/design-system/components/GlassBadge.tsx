@@ -8,7 +8,7 @@
  */
 
 import { type ReactNode } from "react";
-import { radii, space, fontSizes } from "../tokens";
+import { radii, cornerShape, space, fontSizes } from "../tokens";
 
 export type BadgeVariant = "default" | "accent" | "success" | "warning" | "danger";
 
@@ -60,6 +60,7 @@ export function GlassBadge({ children, variant = "default", size = "md", style }
         gap: 4,
         padding,
         borderRadius: radii.full,
+        cornerShape: cornerShape.capsule,
         background: vs.bg,
         color: vs.color,
         border: `1px solid ${vs.border}`,

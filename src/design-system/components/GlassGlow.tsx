@@ -16,7 +16,7 @@
 
 import { type ReactNode, type CSSProperties } from "react";
 import { useMouseGlow } from "@/hooks/useMouseGlow";
-import { radii } from "../tokens";
+import { radii, cornerShape } from "../tokens";
 
 export interface GlassGlowProps {
   children: ReactNode;
@@ -52,6 +52,12 @@ export function GlassGlow({
       style={{
         position: "relative",
         borderRadius,
+        cornerShape:
+          borderRadius === "50%"
+            ? cornerShape.round
+            : borderRadius === radii.full || borderRadius === 9999 || borderRadius === "9999px" || borderRadius === "100px"
+            ? cornerShape.capsule
+            : undefined,
         ...style,
       }}
       {...containerProps}
@@ -66,6 +72,7 @@ export function GlassGlow({
           pointerEvents: "none",
           zIndex: 1,
           borderRadius: "inherit",
+          cornerShape: "inherit",
         }}
       />
     </div>

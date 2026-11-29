@@ -190,7 +190,7 @@ function LyricDisplay({
   scrollingMode = false, scrollingFocusLine = 0,
   scrollbar = false, overview = false, onSeek,
   textAlign = "center", lineSpacing = 1.2, lineGapPx,
-  glowBorderRadius = "var(--radius)",
+  glowBorderRadius = "var(--window-radius)",
   useKaraokeLyrics, karaokeAnimation, lyricGlow,
 }: LyricDisplayProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -1091,6 +1091,7 @@ function LyricDisplay({
           height: 0.5em;
           aspect-ratio: 1 / 1;
           border-radius: 50%;
+          corner-shape: round;
         }
         .interlude-dot:not(:last-child) {
           margin-right: 0.5em;

@@ -92,6 +92,7 @@ export default function Scrollbar({ lines, currentLineIndex, containerHeight, on
           height: thumbHeight,
           width: dragging ? 10 : hovered ? 9 : 8,
           borderRadius: 999,
+          cornerShape: "var(--capsule-shape, superellipse(1.46))",
           background: dragging
             ? `rgba(${coverRgb}, 0.95)`
             : hovered
@@ -103,8 +104,8 @@ export default function Scrollbar({ lines, currentLineIndex, containerHeight, on
               ? `0 0 10px rgba(${coverRgb}, 0.28)`
               : "0 1px 4px rgba(0,0,0,0.18)",
           transition: dragging
-            ? "transform 0.08s linear, width 0.2s cubic-bezier(0.22, 0.61, 0.36, 1), background 0.25s ease, box-shadow 0.25s ease"
-            : "transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1), width 0.25s cubic-bezier(0.22, 0.61, 0.36, 1), background 0.3s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 0.61, 0.36, 1)",
+            ? "transform 0.08s linear, width 0.17s var(--motion-ease, cubic-bezier(0.2, 0.88, 0.2, 1)), background 0.26s ease, box-shadow 0.26s ease"
+            : "transform 0.26s var(--motion-ease, cubic-bezier(0.2, 0.88, 0.2, 1)), width 0.26s var(--motion-ease, cubic-bezier(0.2, 0.88, 0.2, 1)), background 0.26s var(--motion-ease, cubic-bezier(0.2, 0.88, 0.2, 1)), box-shadow 0.26s var(--motion-ease, cubic-bezier(0.2, 0.88, 0.2, 1))",
           willChange: "transform",
           pointerEvents: "auto",
           cursor: dragging ? "grabbing" : "grab",

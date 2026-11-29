@@ -103,11 +103,11 @@ function NowPlayingBackground({ coverColor, coverImageUrl, playing, dim, type, d
   }
 
   return (
-    <div className="np-background" style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
+    <div className="np-background" style={{ position: "absolute", inset: 0, overflow: "hidden", borderRadius: "inherit", cornerShape: "inherit" }}>
       <AnimatePresence initial={false}>
         <motion.div
           key={type}
-          style={{ position: "absolute", inset: 0 }}
+          style={{ position: "absolute", inset: 0, borderRadius: "inherit", cornerShape: "inherit", overflow: "hidden" }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

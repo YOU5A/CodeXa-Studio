@@ -9,7 +9,7 @@
  */
 
 import { forwardRef } from "react";
-import { radii, space } from "../tokens";
+import { radii, cornerShape, space } from "../tokens";
 
 export type ProgressColor = "accent" | "success" | "warning" | "danger";
 
@@ -69,6 +69,7 @@ export const GlassProgressBar = forwardRef<HTMLDivElement, GlassProgressBarProps
             flex: 1,
             height,
             borderRadius: radii.full,
+            cornerShape: cornerShape.capsule,
             background: "var(--border-color)",
             overflow: "hidden",
             position: "relative",
@@ -79,6 +80,7 @@ export const GlassProgressBar = forwardRef<HTMLDivElement, GlassProgressBarProps
               width: `${pct}%`,
               height: "100%",
               borderRadius: radii.full,
+              cornerShape: cornerShape.capsule,
               background: `linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.02) 100%), color-mix(in srgb, ${barColor} 35%, transparent)`,
               backdropFilter: "blur(10px)",
               WebkitBackdropFilter: "blur(10px)",
@@ -86,7 +88,7 @@ export const GlassProgressBar = forwardRef<HTMLDivElement, GlassProgressBarProps
               position: "absolute",
               left: 0,
               top: 0,
-              transition: "width 0.5s cubic-bezier(0.25, 0.1, 0.25, 1.0)",
+              transition: "width var(--motion-panel, 420ms) var(--motion-ease, cubic-bezier(0.2, 0.88, 0.2, 1))",
             }}
           />
           {showLabel && labelPosition === "inside" && (

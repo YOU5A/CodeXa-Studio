@@ -59,7 +59,7 @@ export const GlassSurface = forwardRef<HTMLDivElement, GlassSurfaceProps>(
       if (noGlow) return;
       const g = glowRef.current;
       if (g) {
-        g.style.transition = "opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1)";
+        g.style.transition = "opacity var(--motion-panel, 420ms) var(--motion-ease, cubic-bezier(0.2, 0.88, 0.2, 1))";
         g.style.opacity = "0";
       }
     }, [noGlow]);
@@ -205,6 +205,7 @@ export const GlassSurface = forwardRef<HTMLDivElement, GlassSurfaceProps>(
               pointerEvents: "none",
               zIndex: 1,
               borderRadius: "inherit",
+              cornerShape: "inherit",
             }}
           />
         )}

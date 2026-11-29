@@ -485,13 +485,25 @@ function setupIPC({ mainWindow, electronSettings, quittingRef, saveElectronSetti
   });
 
   ipcMain.handle("bridge:call", async (_event, method, params) => {
-    // Display mode tools use the Windows user32 API directly so they remain
-    // available even when the optional .NET bridge is unavailable.
+    // Display mode & NVIDIA DRS tools prefer the resident .NET bridge (<5ms native
+    // P/Invoke) and fall back to PowerShell if an older bridge binary is loaded.
     if (method === "display.list" || method === "display.set") {
+      if (dotnetBridge.current?.isRunning) {
+        try {
+          const res = await dotnetBridge.current.call(method, params || {});
+          if (res && !String(res.error || "").startsWith("Unknown method:")) return res;
+        } catch {}
+      }
       const display = require("./rpc/display");
       return method === "display.list" ? display.listDisplays() : display.setDisplay(params || {});
     }
     if (method === "gpu.fps.get" || method === "gpu.fps.set") {
+      if (dotnetBridge.current?.isRunning) {
+        try {
+          const res = await dotnetBridge.current.call(method, params || {});
+          if (res && !String(res.error || "").startsWith("Unknown method:")) return res;
+        } catch {}
+      }
       const nvidia = require("./rpc/nvidia");
       return method === "gpu.fps.get" ? nvidia.getFpsLimit() : nvidia.setFpsLimit(params?.fps);
     }

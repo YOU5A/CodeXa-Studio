@@ -5,6 +5,7 @@ import GlassCard from "@/components/GlassCard";
 import { BottomNotice } from "@/components/BottomNotice";
 import { GlassButton, GlassInput, GlassBadge, GlassEmptyState, GlassProgressBar } from "@/design-system/components";
 import { space, radii, fontSizes } from "@/design-system/tokens";
+import { springSnappy } from "@/design-system/animations";
 import { useToast } from "@/contexts/ToastContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useConfirm } from "@/contexts/ConfirmContext";
@@ -324,7 +325,7 @@ export default function Win32Priority(_props: Props) {
                         boxShadow: "var(--glass-lens-inner-shadow), 0 1px 3px rgba(0,0,0,0.04)",
                       }
                 }
-                transition={{ type: "tween", duration: 0.2, ease: "easeOut" }}
+                transition={springSnappy}
                 style={{
                   display: "flex",
                   flexDirection: "column",

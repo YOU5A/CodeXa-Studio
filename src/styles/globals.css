@@ -9,11 +9,24 @@
 
 :root {
   --radius: 20px;
+  --window-radius: calc(var(--radius) * 1.35);
+  /* Luma continuous-curvature corners:
+     - --corner-smoothing: 2 (superellipse(2) = squircle, n=4) paired with scaled radii for rich continuous shoulders
+     - --capsule-smoothing: 1.46 (superellipse(1.46), n≈2.75) matching Luma's continuous-curvature capsule LUT */
+  --corner-smoothing: 2;
+  --capsule-smoothing: 1.46;
+  --corner-shape: superellipse(var(--corner-smoothing));
+  --capsule-shape: superellipse(var(--capsule-smoothing));
   --sidebar-width: 240px;
   --titlebar-height: 44px;
-  --transition-fast: 120ms;
-  --transition-normal: 250ms;
-  --transition-slow: 500ms;
+  --motion-fast: 170ms;
+  --motion-control: 260ms;
+  --motion-panel: 420ms;
+  --motion-ease: cubic-bezier(0.2, 0.88, 0.2, 1);
+  --motion-soft: cubic-bezier(0.32, 0.72, 0.2, 1);
+  --transition-fast: 170ms;
+  --transition-normal: 260ms;
+  --transition-slow: 420ms;
   --window-opacity: 1;
   --font-scale: 1;
   --bg-image: none;
@@ -122,42 +135,78 @@
   --glass-lens-inner-shadow: inset 0 1px 1.2px 0 rgba(255, 255, 255, 0.28),
     inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.35);
 }
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-html,body,#root{height:100%;width:100%;overflow:hidden;border-radius:var(--radius);opacity:var(--window-opacity);font-family:-apple-system,BlinkMacSystemFont,
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;corner-shape:var(--corner-shape)}
+*::before,*::after{corner-shape:inherit}
+/* Keep inherited overlay layers matched to their parent's exact corner-shape (squircle / capsule / round). */
+[style*="border-radius: inherit"],
+[style*="border-radius:inherit"],
+.theme-pill-glow,
+.sidebar-nav-item-glow,
+.sidebar-nav-item-glow > *,
+.sidebar-nav-active-pill-fluid,
+.sidebar-nav-active-pill-refract,
+.sidebar-nav-active-pill-edge-blur {
+  corner-shape: inherit;
+}
+/* Luma continuous-curvature capsules for pill controls, track bars, and scrollbars. */
+.rounded-full,
+[style*="border-radius: 9999px"],
+[style*="border-radius:9999px"],
+[style*="border-radius: 999px"],
+[style*="border-radius:999px"],
+[style*="border-radius: 100px"],
+[style*="border-radius:100px"],
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-thumb,
+.music-file-list-scroll::-webkit-scrollbar-track,
+.music-file-list-scroll::-webkit-scrollbar-thumb,
+input[type="range"] {
+  corner-shape: var(--capsule-shape);
+}
+/* True circles stay round so circular avatars, discs, dots, and knobs never distort. */
+[style*="border-radius: 50%"],
+[style*="border-radius:50%"],
+input[type="range"]::-webkit-slider-thumb,
+input[type="range"]::-moz-range-thumb {
+  corner-shape: round;
+}
+html,body,#root{height:100%;width:100%;overflow:hidden;border-radius:var(--window-radius);corner-shape:var(--corner-shape);opacity:var(--window-opacity);font-family:-apple-system,BlinkMacSystemFont,
 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
 font-size:14px;line-height:1.5;color:var(--text-primary);background:transparent;
 -webkit-font-smoothing:antialiased;user-select:none}
 #root {
   background: transparent;
-  filter: drop-shadow(0 0 0.4px rgba(0,0,0,0.10));
+  border-radius: var(--window-radius);
+  corner-shape: var(--corner-shape);
+  overflow: hidden;
   will-change: transform;
   backface-visibility: hidden;
 }
 
-.app-background{position:fixed;inset:0;z-index:0;background-image:var(--bg-image);
+.app-background{position:fixed;inset:0;z-index:0;border-radius:var(--window-radius);corner-shape:var(--corner-shape);overflow:hidden;background-image:var(--bg-image);
 background-size:var(--bg-image-fit);background-repeat:var(--bg-image-repeat,no-repeat);background-position:center;
 opacity:var(--bg-image-opacity);filter:var(--bg-image-filter,none);pointer-events:none}
-.app-root-backdrop{position:relative;height:100%;overflow:hidden;border-radius:var(--radius);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid transparent;box-shadow:none}
+.app-root-backdrop{position:relative;height:100%;overflow:hidden;border-radius:var(--window-radius);corner-shape:var(--corner-shape);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid transparent;box-shadow:none}
 .app-root-backdrop.has-bg-image{background:transparent!important;box-shadow:none}
-.app-root{position:relative;height:100%;display:flex;flex-direction:column;border-radius:var(--radius);overflow:hidden;background:transparent}
+.app-root{position:relative;height:100%;display:flex;flex-direction:column;border-radius:var(--window-radius);corner-shape:var(--corner-shape);overflow:hidden;background:transparent}
 
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:rgba(128,128,128,0.35);border-radius:3px}
 ::-webkit-scrollbar-thumb:hover{background:rgba(128,128,128,0.45)}
-.btn-primary{background:var(--accent);color:white;border:none;border-radius:10px;padding:8px 20px;font-size:13px;font-weight:500;cursor:pointer;transition:all var(--transition-fast) ease;display:inline-flex;align-items:center;gap:6px;will-change:transform}
+.btn-primary{background:var(--accent);color:white;border:none;border-radius:9999px;corner-shape:var(--capsule-shape);padding:8px 20px;font-size:13px;font-weight:500;cursor:pointer;transition:all var(--transition-fast) ease;display:inline-flex;align-items:center;gap:6px;will-change:transform}
 .btn-primary:hover{background:var(--accent-hover);transform:scale(1.02)}
 .btn-primary:active{transform:scale(0.98)}
 .btn-primary:disabled{opacity:0.5;cursor:not-allowed;transform:none}
-.btn-secondary{background:var(--bg-secondary);color:var(--text-primary);border:1px solid var(--border-color);border-radius:10px;padding:8px 20px;font-size:13px;font-weight:500;cursor:pointer;transition:all var(--transition-fast) ease;display:inline-flex;align-items:center;gap:6px}
+.btn-secondary{background:var(--bg-secondary);color:var(--text-primary);border:1px solid var(--border-color);border-radius:9999px;corner-shape:var(--capsule-shape);padding:8px 20px;font-size:13px;font-weight:500;cursor:pointer;transition:all var(--transition-fast) ease;display:inline-flex;align-items:center;gap:6px}
 .btn-secondary:hover{background:var(--bg-elevated);border-color:var(--border-strong)}
 .btn-secondary:active{transform:scale(0.98)}
-.btn-danger{background:var(--danger);color:white;border:none;border-radius:10px;padding:8px 20px;font-size:13px;font-weight:500;cursor:pointer;transition:all var(--transition-fast) ease;display:inline-flex;align-items:center;gap:6px}
+.btn-danger{background:var(--danger);color:white;border:none;border-radius:9999px;corner-shape:var(--capsule-shape);padding:8px 20px;font-size:13px;font-weight:500;cursor:pointer;transition:all var(--transition-fast) ease;display:inline-flex;align-items:center;gap:6px}
 .btn-danger:hover{filter:brightness(1.15);transform:scale(1.02)}
 .btn-danger:active{transform:scale(0.98)}
-.btn-icon{background:transparent;color:var(--text-secondary);border:none;border-radius:8px;width:32px;height:32px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all var(--transition-fast) ease}
+.btn-icon{background:transparent;color:var(--text-secondary);border:none;border-radius:12px;width:32px;height:32px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all var(--transition-fast) ease}
 .btn-icon:hover{background:var(--bg-tertiary);color:var(--text-primary)}
-.input-field{background:var(--bg-tertiary);color:var(--text-primary);border:1px solid var(--border-color);border-radius:10px;padding:8px 14px;font-size:13px;outline:none;transition:all var(--transition-fast) ease;width:100%}
+.input-field{background:var(--bg-tertiary);color:var(--text-primary);border:1px solid var(--border-color);border-radius:18px;padding:8px 14px;font-size:13px;outline:none;transition:all var(--transition-fast) ease;width:100%}
 .input-field:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
 .input-field::placeholder{color:var(--text-tertiary)}
 select.input-field{cursor:pointer;appearance:none}
@@ -168,8 +217,11 @@ input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.15);background
 
 .glass-background {
   position: fixed;
-  inset: -1.5px;
+  inset: 0;
   z-index: -1;
+  border-radius: var(--window-radius);
+  corner-shape: var(--corner-shape);
+  overflow: hidden;
   pointer-events: none;
   transition: background 0.8s ease;
 }
@@ -494,6 +546,7 @@ input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.15);background
   align-items: center;
   width: 100%;
   border-radius: 9999px;
+  corner-shape: var(--capsule-shape);
   border: none;
   outline: none;
   cursor: pointer;
@@ -506,7 +559,7 @@ input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.15);background
   color: var(--text-secondary);
   font-weight: 500;
   box-shadow: none;
-  transition: color 0.16s ease, transform 0.1s ease;
+  transition: color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
   z-index: 3;
 }
 
@@ -531,6 +584,7 @@ input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.15);background
   left: 0;
   right: 0;
   border-radius: 9999px;
+  corner-shape: var(--capsule-shape);
   background: var(--glass-vision-active);
   box-shadow: var(--glass-vision-shadow);
   pointer-events: none;
@@ -542,153 +596,132 @@ input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.15);background
 }
 
 /* 仅拖拽态启用的水滴凸透镜：中心清晰、边缘有厚实曲面高光 */
+/* 长按拖拽态：复刻 LUMA PIXEL Liquid Glass — 透亮水滴体 + 双光源 Fresnel 菲涅尔高光边 */
 .sidebar-nav-active-pill.dragging {
   z-index: 2 !important;
-  overflow: hidden;
+  overflow: visible;
   background: transparent;
-  box-shadow:
-    0 16px 34px -8px rgba(0, 0, 0, 0.42),
-    0 4px 14px rgba(0, 0, 0, 0.18),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.74),
-    inset 0 -1.5px 2px rgba(0, 0, 0, 0.30),
-    inset 0 0 18px rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.34));
 }
 
-/* 所有背景类型都使用独立的背景层，导航内容保持在背景纹理上方。 */
-.sidebar-nav-active-pill.dragging.fluid {
-  z-index: 2 !important;
-}
-
-/* 通过 SVG 位移滤镜采样水滴下方的导航内容；边缘产生凸透折射 */
+/* Canvas2D 内部已用 SDF 超椭圆胶囊严格裁剪，绝不溢出任何矩形边缘 */
 .sidebar-nav-active-pill-fluid {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: inherit;
   pointer-events: none;
   z-index: 0;
-  object-fit: fill;
-  opacity: 0.96;
-  filter: url(#svg-fluid-filter) saturate(1.45) contrast(1.05) brightness(0.92);
-  transform: scale(1.075);
-  transform-origin: center center;
+  opacity: 0.92;
 }
 
 .sidebar-nav-active-pill-refract {
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  corner-shape: inherit;
   pointer-events: none;
   z-index: 0;
-  background: rgba(255, 255, 255, 0.012);
-  backdrop-filter: blur(3px) saturate(1.16) contrast(1.04);
+  -webkit-mask-image: var(--sidebar-capsule-mask);
+  mask-image: var(--sidebar-capsule-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.025) 45%,
+    rgba(255, 255, 255, 0.045) 100%
+  );
+  backdrop-filter: blur(1.5px) saturate(1.34) contrast(1.06) brightness(1.06);
 }
 
-/* 胶囊内的背景采样根据当前背景类型单独处理，不再覆盖导航文字。 */
 .sidebar-nav-active-pill.dragging.blur .sidebar-nav-active-pill-refract {
-  background: rgba(24, 30, 42, 0.08);
-  backdrop-filter: blur(12px) saturate(1.25) contrast(1.05);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(3px) saturate(1.28) contrast(1.05) brightness(1.06);
 }
 
 .sidebar-nav-active-pill.dragging.gradient .sidebar-nav-active-pill-refract {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(96, 165, 250, 0.07) 45%, rgba(192, 132, 252, 0.10));
-  backdrop-filter: blur(6px) saturate(1.32) contrast(1.05);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(125, 211, 252, 0.05) 52%, rgba(255, 255, 255, 0.06));
+  backdrop-filter: blur(2px) saturate(1.32) contrast(1.05) brightness(1.05);
 }
 
 .sidebar-nav-active-pill.dragging.solid .sidebar-nav-active-pill-refract {
   background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(4px) saturate(1.18) contrast(1.03);
+  backdrop-filter: blur(2px) saturate(1.22) contrast(1.04) brightness(1.05);
 }
 
-/* 只有边缘进入模糊层，中心保持清晰以突出凸透放大 */
-.sidebar-nav-active-pill-edge-blur {
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 2;
-  background: rgba(255, 255, 255, 0.025);
-  backdrop-filter: blur(12px) saturate(1.45) contrast(1.08);
-  mask-image: radial-gradient(
-    ellipse 76% 112% at 50% 50%,
-    transparent 0%,
-    transparent 30%,
-    rgba(0, 0, 0, 0.35) 52%,
-    rgba(0, 0, 0, 0.86) 76%,
-    #000 100%
-  );
-  -webkit-mask-image: radial-gradient(
-    ellipse 76% 112% at 50% 50%,
-    transparent 0%,
-    transparent 30%,
-    rgba(0, 0, 0, 0.35) 52%,
-    rgba(0, 0, 0, 0.86) 76%,
-    #000 100%
-  );
-}
-
+/* 顶部半月形微光泽 + 下沿内反射高光（对应 LUMA topSheen / innerSheen） */
 .sidebar-nav-active-pill.dragging::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  corner-shape: inherit;
   pointer-events: none;
   z-index: 3;
+  -webkit-mask-image: var(--sidebar-capsule-mask);
+  mask-image: var(--sidebar-capsule-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
   background:
-    radial-gradient(ellipse 70% 92% at 27% 5%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 32%, transparent 66%),
-    radial-gradient(ellipse 72% 88% at 75% 112%, rgba(56, 189, 248, 0.14) 0%, rgba(192, 132, 252, 0.07) 30%, transparent 65%),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 0%, transparent 34%, transparent 64%, rgba(0, 0, 0, 0.10) 100%);
+    radial-gradient(ellipse 68% 60% at 24% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 48%, transparent 72%),
+    radial-gradient(ellipse 60% 52% at 78% 100%, rgba(255, 255, 255, 0.14) 0%, rgba(125, 211, 252, 0.05) 45%, transparent 72%),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 0%, transparent 32%, transparent 76%, rgba(255, 255, 255, 0.04) 100%);
 }
 
+/* LUMA 双光源 Fresnel 玻璃轮廓：左上主光 (-0.62, -0.78) + 右下反光 (0.62, 0.78) */
 .sidebar-nav-active-pill.dragging::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1.2px;
+  padding: 1.25px;
   pointer-events: none;
   z-index: 4;
   background: conic-gradient(
-    from 205deg at 50% 50%,
-    rgba(255, 255, 255, 0.62) 0deg,
-    rgba(255, 255, 255, 0.18) 54deg,
-    rgba(56, 189, 248, 0.28) 132deg,
-    rgba(192, 132, 252, 0.18) 218deg,
-    rgba(255, 255, 255, 0.56) 310deg,
-    rgba(255, 255, 255, 0.62) 360deg
+    from 215deg at 50% 50%,
+    rgba(255, 255, 255, 0.86) 0deg,
+    rgba(255, 255, 255, 0.22) 48deg,
+    rgba(125, 211, 252, 0.24) 115deg,
+    rgba(255, 255, 255, 0.54) 172deg,
+    rgba(255, 255, 255, 0.16) 225deg,
+    rgba(196, 181, 253, 0.20) 288deg,
+    rgba(255, 255, 255, 0.78) 338deg,
+    rgba(255, 255, 255, 0.86) 360deg
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
-  opacity: 0.84;
+  opacity: 0.92;
 }
 
-/* 第二层 UI 透镜：位于导航文字和图标之上，专门折射水滴下方的 UI。 */
+/* 第二层 UI 光学折射透镜：保持中心文字锐利无糊（零 blur），只对胶囊边缘施加超椭圆弯折与轻微色散 */
 .sidebar-nav-ui-lens {
   position: absolute;
   border-radius: 9999px;
+  corner-shape: var(--capsule-shape);
   pointer-events: none;
   z-index: 4;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.008);
-  backdrop-filter: url(#sidebar-liquid-refract) blur(3px) saturate(1.12) contrast(1.03);
-  box-shadow:
-    inset 0 1px 1.5px rgba(255, 255, 255, 0.34),
-    inset 0 -1px 1.5px rgba(0, 0, 0, 0.22);
+  background: transparent;
+  -webkit-mask-image: var(--sidebar-capsule-mask);
+  mask-image: var(--sidebar-capsule-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  backdrop-filter: url(#sidebar-liquid-refract) saturate(1.18) contrast(1.04);
 }
 
-.sidebar-nav-ui-lens.blur {
-  background: rgba(148, 163, 184, 0.018);
-}
-
-.sidebar-nav-ui-lens.gradient {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.018), rgba(96, 165, 250, 0.024) 48%, rgba(192, 132, 252, 0.028));
-}
-
+.sidebar-nav-ui-lens.blur,
+.sidebar-nav-ui-lens.gradient,
 .sidebar-nav-ui-lens.solid {
-  background: rgba(255, 255, 255, 0.022);
+  background: transparent;
 }
 
 .sidebar-nav-ui-lens::before {
@@ -696,39 +729,37 @@ input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.15);background
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  corner-shape: inherit;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 70% 80% at 24% 4%, rgba(255, 255, 255, 0.18), transparent 58%),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06), transparent 34%, transparent 68%, rgba(0, 0, 0, 0.08));
-}
-
-.sidebar-nav-ui-lens::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  box-shadow:
-    0 0 0 1px rgba(125, 211, 252, 0.10),
-    inset 0 0 12px rgba(192, 132, 252, 0.08);
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.09) 0%,
+    transparent 24%,
+    transparent 78%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
 }
 
 [data-theme="dark"] .sidebar-nav-active-pill.dragging {
   background: transparent;
-  box-shadow:
-    0 16px 34px -8px rgba(0, 0, 0, 0.56),
-    0 4px 14px rgba(0, 0, 0, 0.25),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.60),
-    inset 0 -1.5px 2px rgba(0, 0, 0, 0.44),
-    inset 0 0 18px rgba(255, 255, 255, 0.07);
+  box-shadow: none;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.50));
+}
+
+[data-theme="dark"] .sidebar-nav-active-pill-refract {
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.015) 48%,
+    rgba(255, 255, 255, 0.035) 100%
+  );
 }
 
 [data-theme="dark"] .sidebar-nav-active-pill.dragging::before {
   background:
-    radial-gradient(ellipse 70% 92% at 27% 5%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 32%, transparent 66%),
-    radial-gradient(ellipse 72% 88% at 75% 112%, rgba(56, 189, 248, 0.12) 0%, rgba(192, 132, 252, 0.06) 30%, transparent 65%),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 0%, transparent 34%, transparent 64%, rgba(0, 0, 0, 0.16) 100%);
+    radial-gradient(ellipse 68% 60% at 24% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.03) 48%, transparent 72%),
+    radial-gradient(ellipse 60% 52% at 78% 100%, rgba(255, 255, 255, 0.12) 0%, rgba(125, 211, 252, 0.04) 45%, transparent 72%),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 0%, transparent 32%, transparent 76%, rgba(0, 0, 0, 0.08) 100%);
 }
 
 .sidebar-nav-list.is-dragging {
@@ -745,20 +776,21 @@ input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.15);background
   position: absolute;
   inset: 0;
   border-radius: 9999px;
+  corner-shape: var(--capsule-shape);
   background: rgba(var(--glass-glow-rgb), 0.08);
   box-shadow: inset 0 0 0 1px rgba(var(--glass-glow-rgb), 0.10);
   pointer-events: none;
   z-index: 1;
   opacity: 1;
-  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              background 0.18s ease,
-              box-shadow 0.18s ease;
+  transition: opacity var(--motion-control) var(--motion-ease),
+              background var(--motion-fast) var(--motion-soft),
+              box-shadow var(--motion-fast) var(--motion-soft);
 }
 
 /* 移出侧边栏触发范围时的平滑淡出消失动画 (仅渐隐 opacity，绝不干涉 transform) */
 .sidebar-nav-hover-pill.fading {
   opacity: 0 !important;
-  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: opacity var(--motion-control) var(--motion-ease) !important;
 }
 
 /* 当指示器滑到激活项时，去除外圈描边，仅保留柔和提亮层，绝不出现双重边框打架 */
@@ -774,7 +806,7 @@ input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.15);background
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.16s ease;
+  transition: transform var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) ease;
 }
 
 .sidebar-nav-item.hovered .sidebar-nav-icon,
@@ -867,7 +899,8 @@ input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.15);background
 .music-file-item {
   position: relative;
   border-radius: 9999px;
-  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  corner-shape: var(--capsule-shape);
+  transition: background var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease);
 }
 .music-file-item:hover {
   background: rgba(255, 255, 255, 0.06);

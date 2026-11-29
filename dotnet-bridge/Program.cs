@@ -35,6 +35,7 @@ class Program
         var priority = new PriorityService();
         var config = new ConfigService(dataDir);
         var ncm = new NcmService();
+        var display = new DisplayService();
 
         // JSON-RPC main loop
         string? line;
@@ -66,7 +67,7 @@ class Program
             object? result = null;
             string? error = null;
 
-            try { result = HandleMethod(method, reqParams, systemInfo, music, registry, backup, admin, priority, config, ncm); }
+            try { result = HandleMethod(method, reqParams, systemInfo, music, registry, backup, admin, priority, config, ncm, display); }
             catch (Exception ex) { error = ex.Message; }
 
             var response = new Dictionary<string, object?> { ["id"] = reqId };
@@ -80,10 +81,16 @@ class Program
 
     private static object? HandleMethod(string method, Dictionary<string, object?> p,
         SystemInfoService sys, MusicService music, RegistryService reg, BackupService bak,
-        AdminService adm, PriorityService pri, ConfigService cfg, NcmService ncm)
+        AdminService adm, PriorityService pri, ConfigService cfg, NcmService ncm, DisplayService disp)
     {
         return method switch
         {
+            // Display & NVIDIA DRS
+            "display.list" => disp.ListDisplays(),
+            "display.set" => disp.SetDisplay(p),
+            "gpu.fps.get" => disp.GetFpsLimit(),
+            "gpu.fps.set" => disp.SetFpsLimit(p),
+
             // System
             "system.info" => sys.GetSystemInfo(),
 

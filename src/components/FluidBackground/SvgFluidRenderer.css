@@ -4,17 +4,16 @@
  */
 
 .svg-fluid-background {
-  position: fixed;
+  position: absolute;
+  inset: -150px;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  /* 四边各外扩 150px，覆盖旋转产生的空白 */
-  inset: -150px;
-  /* clip-path 用同值内缩回视口，并按窗口圆角裁切 */
-  clip-path: inset(150px round var(--radius));
+  /* 四边各外扩 150px，覆盖旋转与模糊边缘；通过 absolute 留在父级窗口圆角裁切容器内 */
+  clip-path: inset(150px);
 }
 
 .svg-fluid-background::after {

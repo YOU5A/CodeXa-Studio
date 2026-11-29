@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTheme, ThemeProvider } from "./hooks/useTheme";
-import { getAnimDuration, EASE_OUT } from "./utils/animations";
+import { getSpringTransition } from "./utils/animations";
 import { ToastProvider, useToast } from "./contexts/ToastContext";
 import { ConfirmProvider } from "./contexts/ConfirmContext";
 import { MusicPlayerProvider, useMusicPlayer } from "./contexts/MusicPlayerContext";
@@ -75,13 +75,13 @@ function PageLoader() {
       height: "100%", minHeight: 300, padding: 24,
     }}>
       <GlassEmptyState
-        style={{ minWidth: 320, borderRadius: "var(--radius)" }}
+        style={{ minWidth: 320, borderRadius: "var(--window-radius)" }}
         icon={
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ repeat: Infinity, duration: 0.6, ease: "linear" }}
             style={{
-              width: 36, height: 36, borderRadius: "50%",
+              width: 36, height: 36, borderRadius: "50%", cornerShape: "round",
               border: "3px solid var(--border-color)",
               borderTopColor: "var(--accent)",
             }}
@@ -103,7 +103,7 @@ function AppContent() {
   const [pageSamplingActive, setPageSamplingActive] = useState(false);
   // 主窗口流体启停：NowPlaying 展开（含背景淡入）完成后再隐藏，关闭时立即恢复，保证动画期间底层流体可见
   const [mainFluidEnabled, setMainFluidEnabled] = useState(true);
-  const animDuration = getAnimDuration(settings.animationSpeed);
+  const pageSpring = getSpringTransition(settings.animationSpeed, "panel");
   const { audioState } = useMusicPlayer();
   const [fluidSettings, setFluidSettings] = useState<FluidSettingsValues>(() => loadFluidSettings());
   const [fluidSurface, setFluidSurface] = useState<FluidSurfaceHandle | null>(null);
@@ -339,7 +339,7 @@ function AppContent() {
                     initial="initial"
                     animate="animate"
                     exit="exit"
-                    transition={{ duration: animDuration, ease: EASE_OUT }}
+                    transition={pageSpring}
                     style={{
                       height: "100%",
                       zoom: `var(--font-scale)`,

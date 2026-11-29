@@ -52,6 +52,7 @@ export const GlassScrollArea = forwardRef<HTMLDivElement, GlassScrollAreaProps>(
         .glass-scroll-area::-webkit-scrollbar-thumb {
           background-color: rgba(255, 255, 255, 0.10);
           border-radius: 100px;
+          corner-shape: var(--capsule-shape, superellipse(1.46));
           transition: background-color 0.25s ease;
         }
         .glass-scroll-area::-webkit-scrollbar-thumb:hover {

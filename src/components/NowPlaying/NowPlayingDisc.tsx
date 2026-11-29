@@ -19,10 +19,10 @@ interface NowPlayingDiscProps {
   blurShadow?: boolean;
 }
 
-const COVER_RADIUS = 18;
+const COVER_RADIUS = 24;
 
 /** 封面圆角/阴影形状与显隐过渡 */
-const DISC_TRANSITION = "0.5s cubic-bezier(0.22, 0.61, 0.36, 1)";
+const DISC_TRANSITION = "var(--motion-panel, 420ms) var(--motion-ease, cubic-bezier(0.2, 0.88, 0.2, 1))";
 
 const SHADOW_IMG_TRANSITION = [
   "opacity", "border-radius", "inset", "width", "height",
@@ -37,6 +37,7 @@ export default function NowPlayingDisc({ coverB64, coverColor, playing, rectangl
     : "var(--np-disc-bg)";
   const radius = rectangle ? COVER_RADIUS : "50%";
   const shadowRadius = rectangle ? COVER_RADIUS + 8 : "50%";
+  const shape = rectangle ? "var(--corner-shape)" : "round";
 
   return (
     <div
@@ -61,6 +62,7 @@ export default function NowPlayingDisc({ coverB64, coverColor, playing, rectangl
             backgroundSize: "cover",
             backgroundPosition: "center",
             borderRadius: shadowRadius,
+            cornerShape: shape,
             filter: "blur(25px) saturate(1.3) brightness(1.2)",
             opacity: blurShadow ? 0.75 : 0,
             pointerEvents: "none",
@@ -73,6 +75,7 @@ export default function NowPlayingDisc({ coverB64, coverColor, playing, rectangl
             position: "absolute",
             inset: -18,
             borderRadius: shadowRadius,
+            cornerShape: shape,
             background: `radial-gradient(circle, ${fallbackGlow} 0%, transparent 70%)`,
             filter: "blur(25px)",
             opacity: blurShadow ? 1 : 0,
@@ -90,6 +93,7 @@ export default function NowPlayingDisc({ coverB64, coverColor, playing, rectangl
           width: "100%",
           height: "100%",
           borderRadius: radius,
+          cornerShape: shape,
           transition: `border-radius ${DISC_TRANSITION}`,
           overflow: "hidden",
           background: "var(--np-disc-bg)",

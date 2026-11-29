@@ -12,7 +12,7 @@ import { useConfirm } from "@/contexts/ConfirmContext";
 import { recordActivity } from "@/hooks/useActivityLog";
 import type { PriorityRule } from "@/types";
 import { useTheme } from "@/hooks/useTheme";
-import { getAnimDuration, EASE_OUT } from "@/utils/animations";
+import { getSpringTransition } from "@/utils/animations";
 
 interface Props {}
 
@@ -245,7 +245,7 @@ export default function AppCpuPriority(_props: Props) {
     }
   };
   const { settings } = useTheme();
-  const animationDuration = getAnimDuration(settings.animationSpeed);
+  // removed unused animationDuration
 
 
   return (
@@ -268,7 +268,7 @@ export default function AppCpuPriority(_props: Props) {
     }>
       {rules.length === 0 ? (
         <GlassCard style={{ padding: `${space[12]}px ${space[6]}px`, textAlign: "center" }}>
-          <motion.div initial={{ opacity: 0.3 }} animate={{ opacity: 1 }} transition={{ duration: animationDuration, ease: EASE_OUT }} />
+          <motion.div initial={{ opacity: 0.3 }} animate={{ opacity: 1 }} transition={getSpringTransition(settings.animationSpeed, "default")} />
           <div style={{ fontSize: fontSizes.md, color: "var(--text-tertiary)" }}>{tx.noRules}</div>
         </GlassCard>
       ) : (

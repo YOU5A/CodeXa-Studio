@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, animate } from 'framer-motion';
+import { scaleBounce } from '@/design-system';
 
 interface CoverPreviewWindowProps {
   open: boolean;
@@ -25,7 +26,7 @@ function CloseDot({ onClick }: { onClick: () => void }) {
       aria-label='Close'
       style={{
         width: DOT, height: DOT, minWidth: DOT, minHeight: DOT,
-        borderRadius: '50%', border: 'none', padding: 0,
+        borderRadius: '50%', cornerShape: 'round', border: 'none', padding: 0,
         cursor: 'default',
         background: '#FF5F57',
         position: 'absolute', top: 6, left: 6,
@@ -297,12 +298,7 @@ export default function CoverPreviewWindow({
               initial={{ opacity: 0, scale: 0.6 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.6 }}
-              transition={{
-                type: 'spring',
-                stiffness: 300,
-                damping: 28,
-                mass: 0.7,
-              }}
+              transition={scaleBounce}
               onMouseDown={handleMouseDown}
               style={{
                 position: 'fixed',
@@ -320,7 +316,7 @@ export default function CoverPreviewWindow({
                 style={{
                   width: '100%',
                   height: '100%',
-                  borderRadius: 16,
+                  borderRadius: 24,
                   overflow: 'hidden',
                   position: 'relative',
                   border: '1px solid rgba(255, 255, 255, 0.24)',
@@ -346,7 +342,8 @@ export default function CoverPreviewWindow({
                   left: '50%',
                   transform: 'translateX(-50%)',
                   padding: '2px 8px',
-                  borderRadius: 10,
+                  borderRadius: 9999,
+                  cornerShape: 'var(--capsule-shape, superellipse(1.46))',
                   fontSize: 10,
                   fontWeight: 600,
                   background: 'rgba(0, 0, 0, 0.55)',

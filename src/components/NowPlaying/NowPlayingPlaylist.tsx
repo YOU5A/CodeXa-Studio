@@ -9,7 +9,7 @@
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, ListMusic } from "lucide-react";
-import { GlassButton, GlassPillButton, GlassTooltip, radii } from "@/design-system";
+import { GlassButton, GlassPillButton, GlassTooltip, radii, springDefault } from "@/design-system";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface NowPlayingPlaylistProps {
@@ -102,7 +102,7 @@ export default function NowPlayingPlaylist({ open, onClose, playlist, playingFil
           initial={{ x: "100%" }}
           animate={{ x: 0 }}
           exit={{ x: "100%" }}
-          transition={{ type: "tween", duration: 0.28, ease: "easeOut" }}
+          transition={springDefault}
           style={panelS}
         >
           {/* 头部 */}
@@ -165,7 +165,6 @@ export default function NowPlayingPlaylist({ open, onClose, playlist, playingFil
                       width: "100%",
                       padding: "8px 10px",
                       marginBottom: 2,
-                      borderRadius: radii.lg,
                       cursor: "pointer",
                       textAlign: "left",
                       fontSize: 13,
@@ -194,7 +193,7 @@ export default function NowPlayingPlaylist({ open, onClose, playlist, playingFil
                       {baseName(file)}
                     </span>
                     {isCurrent && (
-                      <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--accent)", flexShrink: 0 }} />
+                      <span style={{ width: 6, height: 6, borderRadius: "50%", cornerShape: "round", background: "var(--accent)", flexShrink: 0 }} />
                     )}
                   </GlassPillButton>
                   </span>

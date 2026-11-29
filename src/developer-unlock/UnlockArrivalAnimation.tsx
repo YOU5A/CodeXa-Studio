@@ -324,6 +324,7 @@ export function UnlockArrivalAnimation({ startX, startY, onComplete }: UnlockArr
               width: 30,
               height: 30,
               borderRadius: "50%",
+              cornerShape: "round",
               // 完全使用图 1 的通透白亮径向渐变，绝无丑陋生硬的实心蓝圈
               background:
                 "radial-gradient(circle at 38% 32%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.08) 55%, rgba(255,255,255,0.01) 100%)",

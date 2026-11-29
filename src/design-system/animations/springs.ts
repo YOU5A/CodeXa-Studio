@@ -1,80 +1,87 @@
 /**
- * Liquid Glass Animation System
+ * Luma Spring Animation System
  *
- * Spring-based animation presets for Framer Motion.
- * Inspired by Apple's spring physics — responsive, fluid,
- * never sluggish or overshooting.
+ * Spring-based animation presets for Framer Motion, derived from
+ * Luma's underdamped stepSpring (omega, zeta) and critically damped
+ * jackalSmooth physics, plus Luma admin-ui CSS curve approximations.
  *
- * The existing animation utilities in @/utils/animations.ts
- * handle timing-based transitions (opacity, page switches).
- * This module adds spring-based configs for glass surfaces,
- * interactive elements, and layout transitions.
+ * Conversion: stiffness = mass * omega^2, damping = 2 * zeta * mass * omega.
  */
 
 import type { Transition, Variants } from "framer-motion";
 
+/* ─── Luma Easing Curves ─── */
+
+/** Luma critically damped response approximation (--motion-ease) */
+export const LUMA_EASE = [0.2, 0.88, 0.2, 1] as const;
+
+/** Luma soft exit / overlay easing (--motion-soft) */
+export const LUMA_SOFT_EASE = [0.32, 0.72, 0.2, 1] as const;
+
 /* ─── Spring Configurations ─── */
 
-/** Default Apple-style spring — fluid, no overshoot */
+/** Luma critically damped spring (jackalSmooth default, omega=19, zeta=1.0) */
 export const springDefault: Transition = {
   type: "spring",
-  stiffness: 300,
-  damping: 30,
-  mass: 0.8,
+  stiffness: 360,
+  damping: 38,
+  mass: 1,
 };
 
-/** Snappy spring — for buttons, toggles, micro-interactions */
+/** Luma stepSpring signature underdamped spring (omega=24.0, zeta=0.72) */
 export const springSnappy: Transition = {
   type: "spring",
-  stiffness: 500,
-  damping: 35,
-  mass: 0.5,
+  stiffness: 576,
+  damping: 34.56,
+  mass: 1,
 };
 
-/** Bouncy spring — for cards, panels, reveal animations */
+/** Luma Dynamic Island / notification pop spring (omega=20.0, zeta=0.62) */
 export const springBouncy: Transition = {
   type: "spring",
-  stiffness: 200,
-  damping: 18,
-  mass: 0.8,
+  stiffness: 400,
+  damping: 24.8,
+  mass: 1,
 };
 
-/** Gentle spring — for modals, large surfaces */
+/** Luma gentle panel / overlay spring (omega=15.0, zeta=0.85) */
 export const springGentle: Transition = {
   type: "spring",
-  stiffness: 150,
-  damping: 20,
+  stiffness: 225,
+  damping: 25.5,
   mass: 1,
 };
 
-/** Smooth spring — for hover scale effects */
+/** Luma critically damped card/hover spring (omega=18.0, zeta=1.0) */
 export const springSmooth: Transition = {
   type: "spring",
-  stiffness: 400,
-  damping: 30,
+  stiffness: 324,
+  damping: 36,
   mass: 1,
 };
 
-/* ─── Timing Transition Presets ─── */
+/** Luma modal / popup scale spring (omega=21.0, zeta=0.69) */
+export const scaleBounce: Transition = {
+  type: "spring",
+  stiffness: 440,
+  damping: 29,
+  mass: 1,
+};
 
-/** Fade + slide up entry (page-level, cards) */
+/* ─── Transition Presets ─── */
+
+/** Spring slide-up entry (page-level, cards) */
 export const fadeSlideUp: Transition = {
-  duration: 0.25,
-  ease: [0.16, 1, 0.3, 1],
+  type: "spring",
+  stiffness: 320,
+  damping: 32,
+  mass: 1,
 };
 
 /** Fade only (subtle elements, overlays) */
 export const fadeOnly: Transition = {
-  duration: 0.2,
-  ease: "easeOut",
-};
-
-/** Scale bounce (modals, dialogs) */
-export const scaleBounce: Transition = {
-  type: "spring",
-  stiffness: 300,
-  damping: 25,
-  mass: 0.8,
+  duration: 0.26,
+  ease: LUMA_EASE,
 };
 
 /* ─── Motion Variants ─── */
@@ -86,11 +93,13 @@ export const cardVariants: Variants = {
     opacity: 1,
     y: 0,
     scale: 1,
+    transition: springDefault,
   },
   exit: {
     opacity: 0,
     y: -8,
     scale: 0.98,
+    transition: { duration: 0.17, ease: LUMA_SOFT_EASE },
   },
 };
 
@@ -100,10 +109,12 @@ export const modalVariants: Variants = {
   visible: {
     opacity: 1,
     scale: 1,
+    transition: scaleBounce,
   },
   exit: {
     opacity: 0,
     scale: 0.95,
+    transition: { duration: 0.17, ease: LUMA_SOFT_EASE },
   },
 };
 
@@ -113,6 +124,7 @@ export const listItemVariants: Variants = {
   visible: {
     opacity: 1,
     x: 0,
+    transition: springSnappy,
   },
 };
 

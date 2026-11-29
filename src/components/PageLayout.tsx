@@ -9,7 +9,7 @@ import { type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { space, fontSizes } from "@/design-system";
 import { useTheme } from "@/hooks/useTheme";
-import { getAnimDuration, EASE_OUT } from "@/utils/animations";
+import { getSpringTransition } from "@/utils/animations";
 
 export interface PageLayoutProps {
   title: string;
@@ -23,14 +23,14 @@ const SCROLL_MASK =
 
 export default function PageLayout({ title, subtitle, actions, children }: PageLayoutProps) {
   const { settings } = useTheme();
-  const animDuration = getAnimDuration(settings.animationSpeed);
+  const pageSpring = getSpringTransition(settings.animationSpeed, "panel");
 
   return (
     <motion.div
       className="page-layout"
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: animDuration, ease: EASE_OUT }}
+      transition={pageSpring}
       style={{
         display: "flex",
         flexDirection: "column",

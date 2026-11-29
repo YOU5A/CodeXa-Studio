@@ -34,7 +34,7 @@ export default function ToastContainer() {
           variants={glassEntrance}
           initial="hidden"
           animate={toast.exiting ? "exit" : "visible"}
-          styleOverrides={{ radius: settings.borderRadius }}
+          styleOverrides={{ radius: Math.round(settings.borderRadius * 1.35) }}
           style={{
             position: "fixed",
             top: 56 + i * (H + GAP),

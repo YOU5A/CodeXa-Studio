@@ -15,7 +15,8 @@
 
 import { forwardRef, useState, useCallback } from "react";
 import { motion } from "framer-motion";
-import { radii } from "../tokens";
+import { radii, cornerShape } from "../tokens";
+import { springSnappy, springDefault, LUMA_EASE } from "../animations";
 import type { ProgressColor } from "./GlassProgressBar";
 
 const colorMap: Record<ProgressColor, string> = {
@@ -102,6 +103,7 @@ export const GlassSeekBar = forwardRef<HTMLDivElement, GlassSeekBarProps>(
             height: cfg.track,
             transform: "translateY(-50%)",
             borderRadius: radii.full,
+            cornerShape: cornerShape.capsule,
             background: "var(--border-color)",
             overflow: "hidden",
           }}
@@ -112,6 +114,7 @@ export const GlassSeekBar = forwardRef<HTMLDivElement, GlassSeekBarProps>(
             style={{
               height: "100%",
               borderRadius: radii.full,
+              cornerShape: cornerShape.capsule,
               background: `linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.02) 100%), color-mix(in srgb, ${fillColor} 35%, transparent)`,
               backdropFilter: "blur(10px)",
               WebkitBackdropFilter: "blur(10px)",
@@ -135,6 +138,7 @@ export const GlassSeekBar = forwardRef<HTMLDivElement, GlassSeekBarProps>(
             width: cfg.thumb,
             height: cfg.thumb,
             borderRadius: "50%",
+            cornerShape: cornerShape.round,
             border: thumbColorOverride ? `1.5px solid color-mix(in srgb, ${thumbColorOverride} 55%, white)` : "1.5px solid rgba(255,255,255,0.12)",
             backdropFilter: "blur(4px)",
             WebkitBackdropFilter: "blur(4px)",
@@ -150,14 +154,14 @@ export const GlassSeekBar = forwardRef<HTMLDivElement, GlassSeekBarProps>(
             boxShadow: hovered ? thumbVisual.hoverShadow : thumbVisual.idleShadow,
           }}
           transition={{
-            // 位置跟随拖动：快速弹簧保持跟手；显隐/颜色：柔和过渡
-            left: { type: "spring", stiffness: 500, damping: 40 },
-            x: { type: "spring", stiffness: 500, damping: 40 },
-            y: { type: "spring", stiffness: 500, damping: 40 },
-            opacity: { type: "tween", duration: 0.28, ease: "easeOut" },
-            scale: { type: "tween", duration: 0.28, ease: "easeOut" },
-            background: { type: "tween", duration: 0.28, ease: "easeOut" },
-            boxShadow: { type: "tween", duration: 0.28, ease: "easeOut" },
+            // 位置跟随拖动：Luma 弹簧保持跟手；显隐/颜色：Luma 缓动过渡
+            left: springSnappy,
+            x: springSnappy,
+            y: springSnappy,
+            opacity: { type: "tween", duration: 0.26, ease: LUMA_EASE },
+            scale: springDefault,
+            background: { type: "tween", duration: 0.26, ease: LUMA_EASE },
+            boxShadow: { type: "tween", duration: 0.26, ease: LUMA_EASE },
           }}
         />
       </div>

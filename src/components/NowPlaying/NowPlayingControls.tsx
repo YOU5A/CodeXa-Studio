@@ -116,6 +116,7 @@ export default function NowPlayingControls({
     background: "transparent",
     border: "none",
     borderRadius: "50%",
+    cornerShape: "round",
     width: 40,
     height: 40,
     minWidth: 40,
@@ -162,7 +163,7 @@ export default function NowPlayingControls({
           glowColor="var(--np-play-glow)"
           glowRadius={140}
           borderRadius="50%"
-          style={{ borderRadius: "50%" }}
+          style={{ borderRadius: "50%", cornerShape: "round" }}
         >
           <button
             className="ctrl-btn np-ctrl-dim np-play-core np-ctrl-cover"

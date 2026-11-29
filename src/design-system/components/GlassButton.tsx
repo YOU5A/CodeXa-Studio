@@ -10,7 +10,7 @@
 import { forwardRef, type ReactNode, useCallback, useEffect, useRef } from "react";
 import { motion, type HTMLMotionProps, type TargetAndTransition } from "framer-motion";
 import { springSnappy, glassPress, glassGhostHover } from "../animations";
-import { space, radii, fontSizes } from "../tokens";
+import { space, radii, cornerShape, fontSizes } from "../tokens";
 import { isMouseOverElement, getGlobalMousePos } from "@/utils/mouseTracker";
 
 export type ButtonVariant = "primary" | "secondary" | "danger" | "ghost" | "input";
@@ -27,11 +27,11 @@ export interface GlassButtonProps extends Omit<HTMLMotionProps<"button">, "child
   noBase?: boolean;
 }
 
-/* Border-radius synced with window --radius (default 20px -> 10px) */
+/* Unify all capsule buttons onto Luma continuous-curvature capsule radius */
 const sizeStyles: Record<ButtonSize, React.CSSProperties> = {
-  sm:  { padding: String(space[1]) + "px " + String(space[3]) + "px", fontSize: fontSizes.xs, borderRadius: "calc(var(--radius) * 0.85)" },
-  md:  { padding: String(space[2]) + "px " + String(space[4]) + "px", fontSize: fontSizes.sm, borderRadius: "calc(var(--radius) * 1.0)" },
-  lg:  { padding: String(space[3]) + "px " + String(space[5]) + "px", fontSize: fontSizes.md, borderRadius: "calc(var(--radius) * 1.2)" },
+  sm:  { padding: String(space[1]) + "px " + String(space[3]) + "px", fontSize: fontSizes.xs, borderRadius: radii.full, cornerShape: cornerShape.capsule },
+  md:  { padding: String(space[2]) + "px " + String(space[4]) + "px", fontSize: fontSizes.sm, borderRadius: radii.full, cornerShape: cornerShape.capsule },
+  lg:  { padding: String(space[3]) + "px " + String(space[5]) + "px", fontSize: fontSizes.md, borderRadius: radii.full, cornerShape: cornerShape.capsule },
 };
 
 function variantBase(variant: ButtonVariant): React.CSSProperties {
@@ -69,7 +69,7 @@ function variantBase(variant: ButtonVariant): React.CSSProperties {
         boxShadow: "var(--glass-lens-inner-shadow), 0 0 0 1px var(--glass-fresnel-soft, rgba(255,255,255,0.18)), 0 2px 6px rgba(0,0,0,0.06)",
       };
     case "input":
-      return { background: "linear-gradient(var(--glass-angle, 135deg), rgba(var(--glass-glow-rgb,255,255,255),0.08) 0%, rgba(var(--glass-glow-rgb,255,255,255),0.02) 50%, rgba(var(--glass-glow-rgb,255,255,255),0.04) 100%), transparent", color: "var(--text-primary)", border: "none", fontSize: fontSizes.sm, borderRadius: radii.md, padding: String(space[2]) + "px " + String(space[4]) + "px", backdropFilter: "blur(32px) saturate(2.2)", WebkitBackdropFilter: "blur(32px) saturate(2.2)", boxShadow: "0 0 0 1px var(--border-color)" };
+      return { background: "linear-gradient(var(--glass-angle, 135deg), rgba(var(--glass-glow-rgb,255,255,255),0.08) 0%, rgba(var(--glass-glow-rgb,255,255,255),0.02) 50%, rgba(var(--glass-glow-rgb,255,255,255),0.04) 100%), transparent", color: "var(--text-primary)", border: "none", fontSize: fontSizes.sm, borderRadius: radii.md, cornerShape: cornerShape.squircle, padding: String(space[2]) + "px " + String(space[4]) + "px", backdropFilter: "blur(32px) saturate(2.2)", WebkitBackdropFilter: "blur(32px) saturate(2.2)", boxShadow: "0 0 0 1px var(--border-color)" };
     default: return {};
   }
 }
@@ -162,6 +162,19 @@ export const GlassButton = forwardRef<HTMLButtonElement, GlassButtonProps>(
       } : {}),
       ...(disabled ? disabledStyle() : {}),
       ...(style as React.CSSProperties),
+      ...((style as React.CSSProperties | undefined)?.borderRadius !== undefined &&
+      !(style as React.CSSProperties | undefined)?.cornerShape
+        ? {
+            cornerShape:
+              (style as React.CSSProperties).borderRadius === "50%"
+                ? cornerShape.round
+                : (style as React.CSSProperties).borderRadius === radii.full ||
+                  (style as React.CSSProperties).borderRadius === "9999px" ||
+                  (style as React.CSSProperties).borderRadius === "100px"
+                  ? cornerShape.capsule
+                  : cornerShape.squircle,
+          }
+        : {}),
     } as React.CSSProperties;
 
     const btnRef = useRef<HTMLButtonElement | null>(null);
@@ -276,6 +289,7 @@ export const GlassButton = forwardRef<HTMLButtonElement, GlassButtonProps>(
               inset: 0,
               boxShadow: "inset 0 1px 1px 0 rgba(255, 255, 255, 0.42)",
               borderRadius: "inherit",
+              cornerShape: "inherit",
               background: "linear-gradient(180deg, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.08) 35%, rgba(255,255,255,0.01) 70%, transparent 100%)",
               pointerEvents: "none",
               zIndex: 1,
@@ -292,6 +306,7 @@ export const GlassButton = forwardRef<HTMLButtonElement, GlassButtonProps>(
               position: "absolute",
               inset: 0,
               borderRadius: "inherit",
+              cornerShape: "inherit",
               padding: 1,
               zIndex: 1,
               background: "var(--glass-dispersion-rim)",
@@ -319,6 +334,7 @@ export const GlassButton = forwardRef<HTMLButtonElement, GlassButtonProps>(
                 opacity: "var(--btn-go, 0)",
                 transition: "opacity 0.25s ease-out",
                 borderRadius: "inherit",
+              cornerShape: "inherit",
               }}
             />
             {/* 鼠标跟随漫射光晕 (Diffuse Flare) */}
@@ -333,6 +349,7 @@ export const GlassButton = forwardRef<HTMLButtonElement, GlassButtonProps>(
                 opacity: "var(--btn-go, 0)",
                 transition: "opacity 0.35s ease-out",
                 borderRadius: "inherit",
+              cornerShape: "inherit",
               }}
             />
           </>

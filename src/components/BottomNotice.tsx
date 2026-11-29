@@ -8,6 +8,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { createPortal } from "react-dom";
+import { springBouncy } from "@/design-system";
 
 interface BottomNoticeProps {
   /** 是否可见 */
@@ -22,11 +23,7 @@ interface BottomNoticeProps {
   onDone?: () => void;
 }
 
-const noticeTransition = {
-  type: "tween" as const,
-  duration: 0.26,
-  ease: "easeOut",
-};
+const noticeTransition = springBouncy;
 
 const toneStyles: Record<NonNullable<BottomNoticeProps["tone"]>, { background: string; border: string }> = {
   default: { background: "rgba(18,18,28,0.40)", border: "1px solid rgba(255,255,255,0.12)" },
@@ -64,7 +61,8 @@ export function BottomNotice({ show, children, duration = 2000, tone = "default"
             backdropFilter: "blur(32px) saturate(2.2)",
             WebkitBackdropFilter: "blur(32px) saturate(2.2)",
             ...toneStyles[tone],
-            borderRadius: 20,
+            borderRadius: 9999,
+            cornerShape: "var(--capsule-shape, superellipse(1.46))",
             padding: "8px 20px",
             fontSize: 14,
             fontWeight: 500,

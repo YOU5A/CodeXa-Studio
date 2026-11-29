@@ -14,7 +14,7 @@
 
 import { glass } from "../tokens/colors";
 import { blurHierarchy } from "../tokens/blur";
-import { radii } from "../tokens/spacing";
+import { radii, cornerShape } from "../tokens/spacing";
 import type { GlassTier } from "../tokens";
 
 /* ─── Glass Seed — Randomized Parameters per Surface ─── */
@@ -151,6 +151,7 @@ export function materialToStyle(
     WebkitBackdropFilter: m.backdropFilter,
     border: `1px solid ${overrides?.border ?? m.border}`,
     borderRadius: overrides?.radius ?? m.radius,
+    cornerShape: cornerShape.squircle,
     boxShadow: overrides?.shadow ?? m.shadow,
   };
 }

@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useMotionValue, useSpring, animate } from "framer-motion";
-import { springSnappy, GlassSurface, GlassTooltip } from "@/design-system";
+import { springSnappy, springBouncy, GlassSurface, GlassTooltip } from "@/design-system";
 import {
   LayoutDashboard, Cpu, Gauge, Music, MonitorCog, Settings, FileAudio, ScanLine,
 } from "lucide-react";
@@ -63,7 +63,7 @@ const navItems: { id: Page; icon: React.ReactNode }[] = [
   { id: "settings", icon: <Settings size={18} /> },
 ];
 
-const FLUID_CANVAS_ZOOM = 1.075;
+const FLUID_CANVAS_ZOOM = 1.1;
 
 function updateItemGlow(el: HTMLElement, cx: number, cy: number) {
   const r = el.getBoundingClientRect();
@@ -82,60 +82,138 @@ function clearItemGlow(el: HTMLElement) {
 const SIDEBAR_LENS_MAP_WIDTH = 512;
 const SIDEBAR_LENS_MAP_HEIGHT = 128;
 
-function generateSidebarLensMap(): string {
-  if (typeof document === "undefined") return "";
+/**
+ * 复刻 LUMA PIXEL `liquid_glass.cpp` 的超椭圆胶囊 SDF (`sdSuperellipse`)：
+ * 胶囊采用各向同性 Luma 连续曲线圆角（n = 2.75，圆角半径 r = min(halfW, halfH)），
+ * 返回像素坐标相对胶囊边界的有向距离（内部 < 0，外部 >= 0）。
+ */
+function sdSuperellipseCapsule(
+  px: number,
+  py: number,
+  halfW: number,
+  halfH: number,
+  r: number,
+  n: number,
+): number {
+  const clampedR = Math.min(r, Math.min(halfW, halfH));
+  const innerX = Math.max(halfW - clampedR, 0);
+  const innerY = Math.max(halfH - clampedR, 0);
+  const dx = Math.abs(px) - innerX;
+  const dy = Math.abs(py) - innerY;
+  if (dx > 0 && dy > 0) {
+    const qx = Math.max(dx / clampedR, 1e-5);
+    const qy = Math.max(dy / clampedR, 1e-5);
+    const qNorm = (qx ** n + qy ** n) ** (1 / n);
+    return (qNorm - 1) * clampedR;
+  }
+  return Math.max(dx, dy) - clampedR;
+}
+
+function sdfCapsuleGradient(
+  px: number,
+  py: number,
+  halfW: number,
+  halfH: number,
+  r: number,
+  n: number,
+): [number, number] {
+  const h = 0.75;
+  const gx =
+    sdSuperellipseCapsule(px + h, py, halfW, halfH, r, n) -
+    sdSuperellipseCapsule(px - h, py, halfW, halfH, r, n);
+  const gy =
+    sdSuperellipseCapsule(px, py + h, halfW, halfH, r, n) -
+    sdSuperellipseCapsule(px, py - h, halfW, halfH, r, n);
+  const len = Math.hypot(gx, gy);
+  return len > 1e-5 ? [gx / len, gy / len] : [0, -1];
+}
+
+function clampByte(value: number): number {
+  return Math.max(0, Math.min(255, Math.round(value)));
+}
+
+/**
+ * 基于 LUMA `liquid_glass.cpp` 的弯曲液面（meniscus）物理光学生成位移图与精确超椭圆遮罩：
+ * - 中心区保持中性清晰（不糊字），仅边缘 bevel 带沿超椭圆 SDF 法线折射
+ * - maskUrl 提供像素级超椭圆胶囊 alpha 遮罩，避免 Chromium backdrop-filter / blur 图层动画期间溢出矩形边角
+ */
+function generateSidebarLensAssets(): { mapUrl: string; maskUrl: string; maskCanvas: HTMLCanvasElement | null } {
+  if (typeof document === "undefined") return { mapUrl: "", maskUrl: "", maskCanvas: null };
 
   const canvas = document.createElement("canvas");
   canvas.width = SIDEBAR_LENS_MAP_WIDTH;
   canvas.height = SIDEBAR_LENS_MAP_HEIGHT;
   const ctx = canvas.getContext("2d");
-  if (!ctx) return "";
+  if (!ctx) return { mapUrl: "", maskUrl: "", maskCanvas: null };
+
+  const maskCanvas = document.createElement("canvas");
+  maskCanvas.width = SIDEBAR_LENS_MAP_WIDTH;
+  maskCanvas.height = SIDEBAR_LENS_MAP_HEIGHT;
+  const maskCtx = maskCanvas.getContext("2d");
 
   const image = ctx.createImageData(canvas.width, canvas.height);
   const data = image.data;
-  const cx = canvas.width / 2;
-  const cy = canvas.height / 2;
+  const maskImage = maskCtx ? maskCtx.createImageData(maskCanvas.width, maskCanvas.height) : null;
+  const maskData = maskImage?.data;
+
+  const halfW = canvas.width / 2;
+  const halfH = canvas.height / 2;
+  const cornerR = halfH;
+  const exponent = 2.75;
+  const bevelWidth = Math.min(halfH * 0.64, 42);
 
   for (let y = 0; y < canvas.height; y++) {
     for (let x = 0; x < canvas.width; x++) {
       const index = (y * canvas.width + x) * 4;
-      const nx = (x + 0.5 - cx) / cx;
-      const ny = (y + 0.5 - cy) / cy;
-      const radius = Math.sqrt(nx * nx + ny * ny);
+      const px = x + 0.5 - halfW;
+      const py = y + 0.5 - halfH;
+      const dist = sdSuperellipseCapsule(px, py, halfW, halfH, cornerR, exponent);
 
-      if (radius >= 1) {
+      if (maskData) {
+        maskData[index] = 255;
+        maskData[index + 1] = 255;
+        maskData[index + 2] = 255;
+        maskData[index + 3] = dist >= 0 ? 0 : clampByte(255 * Math.min(1, -dist / 1.5));
+      }
+
+      if (dist >= 0) {
         data[index] = 128;
         data[index + 1] = 128;
         data[index + 2] = 0;
-        // 由胶囊本身的 border-radius 负责裁切，位移图保持不透明避免滤镜内圈出现锯齿。
         data[index + 3] = 255;
         continue;
       }
 
-      const taper = radius > 0.88
-        ? Math.sin(((1 - radius) / 0.12) * Math.PI * 0.5)
-        : 1;
-      const magnitude = (0.18 * radius + 0.82 * Math.pow(radius, 2.2)) * taper;
-      const length = Math.max(radius, 0.001);
-      const rValue = Math.round(128 - 127 * (nx / length) * magnitude);
-      const gValue = Math.round(128 - 127 * (ny / length) * magnitude);
-      const edgeMask = radius > 0.34
-        ? Math.round(255 * Math.min(1, ((radius - 0.34) / 0.66) ** 2))
-        : 0;
+      const depth = -dist;
+      const edgeT = Math.max(0, Math.min(1, depth / bevelWidth));
+      // 外缘 1.5px 柔化避免边界锯齿，内部保留中心透明可读性
+      const rimAA = depth < 1.5 ? depth / 1.5 : 1;
+      const bevelCurve = (1 - edgeT) ** 1.8 * rimAA;
+      const [gx, gy] = sdfCapsuleGradient(px, py, halfW, halfH, cornerR, exponent);
 
-      data[index] = rValue;
-      data[index + 1] = gValue;
-      data[index + 2] = edgeMask;
+      // 沿法线向内弯折采样，水平仅在左右圆角帽处明显，避免直边横向拉扯文字
+      const dispX = -gx * bevelCurve;
+      const dispY = -gy * bevelCurve;
+
+      data[index] = clampByte(128 + 127 * dispX);
+      data[index + 1] = clampByte(128 + 127 * dispY);
+      data[index + 2] = clampByte(255 * bevelCurve);
       data[index + 3] = 255;
     }
   }
 
   ctx.putImageData(image, 0, 0);
-  return canvas.toDataURL("image/png");
+  if (maskCtx && maskImage) {
+    maskCtx.putImageData(maskImage, 0, 0);
+  }
+  return {
+    mapUrl: canvas.toDataURL("image/png"),
+    maskUrl: maskCtx ? maskCanvas.toDataURL("image/png") : "",
+    maskCanvas: maskCtx ? maskCanvas : null,
+  };
 }
 
-function SidebarLiquidLensFilter() {
-  const mapUrl = useMemo(() => generateSidebarLensMap(), []);
+function SidebarLiquidLensFilter({ mapUrl }: { mapUrl: string }) {
 
   return (
     <svg
@@ -153,10 +231,10 @@ function SidebarLiquidLensFilter() {
           id="sidebar-liquid-refract"
           filterUnits="objectBoundingBox"
           primitiveUnits="objectBoundingBox"
-          x="-0.18"
-          y="-0.45"
-          width="1.36"
-          height="1.9"
+          x="-0.15"
+          y="-0.3"
+          width="1.3"
+          height="1.6"
           colorInterpolationFilters="sRGB"
         >
           {mapUrl && (
@@ -174,7 +252,7 @@ function SidebarLiquidLensFilter() {
           <feDisplacementMap
             in="SourceGraphic"
             in2="sidebarDispMap"
-            scale="0.12"
+            scale="0.022"
             xChannelSelector="R"
             yChannelSelector="G"
             result="sidebarDispR"
@@ -188,7 +266,7 @@ function SidebarLiquidLensFilter() {
           <feDisplacementMap
             in="SourceGraphic"
             in2="sidebarDispMap"
-            scale="0.145"
+            scale="0.028"
             xChannelSelector="R"
             yChannelSelector="G"
             result="sidebarDispG"
@@ -202,7 +280,7 @@ function SidebarLiquidLensFilter() {
           <feDisplacementMap
             in="SourceGraphic"
             in2="sidebarDispMap"
-            scale="0.17"
+            scale="0.036"
             xChannelSelector="R"
             yChannelSelector="G"
             result="sidebarDispB"
@@ -214,8 +292,7 @@ function SidebarLiquidLensFilter() {
             result="sidebarBlue"
           />
           <feBlend in="sidebarRed" in2="sidebarGreen" mode="screen" result="sidebarRG" />
-          <feBlend in="sidebarRG" in2="sidebarBlue" mode="screen" result="sidebarRGB" />
-          <feBlend in="SourceGraphic" in2="sidebarRGB" mode="normal" />
+          <feBlend in="sidebarRG" in2="sidebarBlue" mode="screen" />
         </filter>
       </defs>
     </svg>
@@ -234,6 +311,7 @@ function SidebarItemGlow() {
 }
 
 export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionTrigger, fluidSurface, backgroundType = "fluid" }: SidebarProps) {
+  const { mapUrl: lensMapUrl, maskUrl: capsuleMaskUrl, maskCanvas: capsuleMaskCanvas } = useMemo(() => generateSidebarLensAssets(), []);
   const { lang } = useLanguage();
   const { settings } = useTheme();
   const { isDeveloperMode, registerVersionClick, lock } = useDevUnlock();
@@ -255,13 +333,13 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
   const [dragTargetId, setDragTargetId] = useState<Page | null>(null);
   const [pillHeight, setPillHeight] = useState(36);
   const pillTargetY = useMotionValue(0);
-  const pillY = useSpring(pillTargetY, { stiffness: 250, damping: 30, mass: 0.85 });
+  const pillY = useSpring(pillTargetY, { stiffness: 440, damping: 32, mass: 1 });
 
-  // 水滴液体物理拉伸与晃动弹簧 (带有轻微欠阻尼，停下时会产生自然的水滴弹性晃动)
+  // 水滴液体物理拉伸与晃动弹簧 (Luma 欠阻尼弹簧，停下时产生自然水滴晃动)
   const rawScaleX = useMotionValue(1);
   const rawScaleY = useMotionValue(1);
-  const liquidScaleX = useSpring(rawScaleX, { stiffness: 320, damping: 30, mass: 0.55 });
-  const liquidScaleY = useSpring(rawScaleY, { stiffness: 280, damping: 24, mass: 0.65 });
+  const liquidScaleX = useSpring(rawScaleX, { stiffness: 400, damping: 24.8, mass: 0.8 });
+  const liquidScaleY = useSpring(rawScaleY, { stiffness: 360, damping: 22, mass: 0.85 });
 
   const lastMoveInfoRef = useRef<{ y: number; time: number }>({ y: 0, time: 0 });
   const stopJiggleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -271,8 +349,10 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
   const dragJustEndedRef = useRef(false);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragStartInfoRef = useRef<{ startX: number; startY: number; pageId: Page } | null>(null);
+  const activeDragCleanupRef = useRef<(() => void) | null>(null);
   const isMountedRef = useRef(false);
   const fluidCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fluidScratchCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fluidPaintFrameRef = useRef<number | null>(null);
 
   const stopFluidPaint = useCallback(() => {
@@ -287,6 +367,10 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
       canvas.width = 1;
       canvas.height = 1;
     }
+    if (fluidScratchCanvasRef.current) {
+      fluidScratchCanvasRef.current.width = 1;
+      fluidScratchCanvasRef.current.height = 1;
+    }
   }, []);
 
   const paintFluidFrame = useCallback(() => {
@@ -296,20 +380,55 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
     }
 
     const canvas = fluidCanvasRef.current;
-    // canvas 本身带有凸透放大，采样区域先还原到放大前的屏幕尺寸，
-    // 避免把 1.075 倍缩放重复计入流体纹理坐标。
-    const transformedRect = canvas.getBoundingClientRect();
-    const unscaledWidth = transformedRect.width / FLUID_CANVAS_ZOOM;
-    const unscaledHeight = transformedRect.height / FLUID_CANVAS_ZOOM;
-    const targetRect = new DOMRect(
-      transformedRect.left + (transformedRect.width - unscaledWidth) / 2,
-      transformedRect.top + (transformedRect.height - unscaledHeight) / 2,
-      unscaledWidth,
-      unscaledHeight,
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      fluidPaintFrameRef.current = requestAnimationFrame(paintFluidFrame);
+      return;
+    }
+
+    const dpr = window.devicePixelRatio || 1;
+    const pad = 24;
+    const zoomW = (rect.width + pad * 2) / FLUID_CANVAS_ZOOM;
+    const zoomH = (rect.height + pad * 2) / FLUID_CANVAS_ZOOM;
+    const paddedRect = new DOMRect(
+      rect.left + rect.width / 2 - zoomW / 2,
+      rect.top + rect.height / 2 - zoomH / 2,
+      zoomW,
+      zoomH,
     );
-    fluidSurface.paint(canvas, targetRect, { x: 12 });
+
+    let scratch = fluidScratchCanvasRef.current;
+    if (!scratch) {
+      scratch = document.createElement("canvas");
+      fluidScratchCanvasRef.current = scratch;
+    }
+    fluidSurface.paint(scratch, paddedRect);
+
+    const pixelW = Math.max(1, Math.ceil(rect.width * dpr));
+    const pixelH = Math.max(1, Math.ceil(rect.height * dpr));
+    if (canvas.width !== pixelW || canvas.height !== pixelH) {
+      canvas.width = pixelW;
+      canvas.height = pixelH;
+    }
+
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.filter = "blur(20px) saturate(1.42) contrast(1.06) brightness(0.90)";
+      ctx.drawImage(scratch, -pad, -pad, rect.width + pad * 2, rect.height + pad * 2);
+      ctx.filter = "none";
+      if (capsuleMaskCanvas) {
+        ctx.globalCompositeOperation = "destination-in";
+        ctx.drawImage(capsuleMaskCanvas, 0, 0, rect.width, rect.height);
+      }
+      ctx.restore();
+    }
+
     fluidPaintFrameRef.current = requestAnimationFrame(paintFluidFrame);
-  }, [fluidSurface]);
+  }, [fluidSurface, capsuleMaskCanvas]);
 
   useEffect(() => {
     stopFluidPaint();
@@ -318,9 +437,10 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
     return stopFluidPaint;
   }, [isDragging, fluidSurface, paintFluidFrame, stopFluidPaint]);
 
-  // 清理所有计时器
+  // 清理所有计时器与拖拽监听
   useEffect(() => {
     return () => {
+      activeDragCleanupRef.current?.();
       if (tipTimerRef.current) clearTimeout(tipTimerRef.current);
       if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
       if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
@@ -458,9 +578,18 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
   const handlePointerDown = useCallback((e: React.PointerEvent, page: Page) => {
     if (e.button !== 0) return;
 
+    // 防止上次失焦或异常状态残留监听
+    activeDragCleanupRef.current?.();
+
     const startX = e.clientX;
     const startY = e.clientY;
+    const pointerTarget = e.currentTarget;
+    const pointerId = e.pointerId;
     dragStartInfoRef.current = { startX, startY, pageId: page };
+
+    try {
+      pointerTarget.setPointerCapture(pointerId);
+    } catch {}
 
     // 160ms 长按检测定时器
     if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
@@ -468,8 +597,63 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
       activateDrag(startY);
     }, 160);
 
+    let finished = false;
+    const finishInteraction = (commitNavigation: boolean) => {
+      if (finished) return;
+      finished = true;
+      cleanupListeners();
+
+      if (longPressTimerRef.current) {
+        clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = null;
+      }
+
+      try {
+        if (pointerTarget.hasPointerCapture(pointerId)) {
+          pointerTarget.releasePointerCapture(pointerId);
+        }
+      } catch {}
+
+      if (isDraggingRef.current) {
+        dragJustEndedRef.current = true;
+        setTimeout(() => {
+          dragJustEndedRef.current = false;
+        }, 140);
+
+        if (stopJiggleTimerRef.current) {
+          clearTimeout(stopJiggleTimerRef.current);
+          stopJiggleTimerRef.current = null;
+        }
+        animate(rawScaleY, 1, { duration: 0.18, ease: "easeOut" });
+        animate(rawScaleX, 1, { duration: 0.18, ease: "easeOut" });
+
+        const targetPage = commitNavigation ? (dragTargetIdRef.current || page) : currentPage;
+        isDraggingRef.current = false;
+        setIsDragging(false);
+        setDragTargetId(null);
+
+        // 弹簧吸附至目标项（失焦取消则平滑回弹到当前页）
+        const finalMetrics = getItemMetrics(targetPage);
+        if (finalMetrics) {
+          animate(pillTargetY, finalMetrics.top, springSnappy);
+        }
+
+        if (commitNavigation) {
+          onNavigate(targetPage);
+        }
+      }
+
+      dragStartInfoRef.current = null;
+    };
+
     const handlePointerMove = (moveEvent: PointerEvent) => {
       if (!dragStartInfoRef.current) return;
+
+      // 鼠标按键已在窗口外或失焦期间松开但未收到 pointerup 时立即收尾
+      if ((moveEvent.buttons & 1) === 0) {
+        finishInteraction(true);
+        return;
+      }
 
       const deltaX = Math.abs(moveEvent.clientX - startX);
       const deltaY = Math.abs(moveEvent.clientY - startY);
@@ -538,54 +722,33 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
       }
     };
 
-    const handlePointerUp = () => {
-      if (longPressTimerRef.current) {
-        clearTimeout(longPressTimerRef.current);
-        longPressTimerRef.current = null;
-      }
-      window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerup", handlePointerUp);
-      window.removeEventListener("pointercancel", handlePointerUp);
-
-      if (isDraggingRef.current) {
-        dragJustEndedRef.current = true;
-        setTimeout(() => {
-          dragJustEndedRef.current = false;
-        }, 140);
-
-        if (stopJiggleTimerRef.current) {
-          clearTimeout(stopJiggleTimerRef.current);
-          stopJiggleTimerRef.current = null;
-        }
-        animate(rawScaleY, 1, { duration: 0.18, ease: "easeOut" });
-        animate(rawScaleX, 1, { duration: 0.18, ease: "easeOut" });
-
-        const finalPage = dragTargetIdRef.current || page;
-        isDraggingRef.current = false;
-        setIsDragging(false);
-        setDragTargetId(null);
-
-        // 弹簧吸附至目标项，兼具水滴入水弹性
-        const finalMetrics = getItemMetrics(finalPage);
-        if (finalMetrics) {
-          animate(pillTargetY, finalMetrics.top, {
-            type: "spring",
-            stiffness: 440,
-            damping: 26,
-            mass: 0.7,
-          });
-        }
-
-        // 确认切换到该项
-        onNavigate(finalPage);
-      }
-
-      dragStartInfoRef.current = null;
+    const handleCommitUp = () => finishInteraction(true);
+    const handleCancelDrag = () => finishInteraction(false);
+    const handleVisibilityChange = () => {
+      if (document.hidden) finishInteraction(false);
     };
 
-    window.addEventListener("pointermove", handlePointerMove, { passive: false });
-    window.addEventListener("pointerup", handlePointerUp);
-    window.addEventListener("pointercancel", handlePointerUp);
+    const cleanupListeners = () => {
+      window.removeEventListener("pointermove", handlePointerMove, true);
+      window.removeEventListener("pointerup", handleCommitUp, true);
+      window.removeEventListener("mouseup", handleCommitUp, true);
+      window.removeEventListener("pointercancel", handleCancelDrag, true);
+      window.removeEventListener("blur", handleCancelDrag);
+      window.removeEventListener("contextmenu", handleCancelDrag, true);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (activeDragCleanupRef.current === cleanupListeners) {
+        activeDragCleanupRef.current = null;
+      }
+    };
+
+    activeDragCleanupRef.current = cleanupListeners;
+    window.addEventListener("pointermove", handlePointerMove, { passive: false, capture: true });
+    window.addEventListener("pointerup", handleCommitUp, true);
+    window.addEventListener("mouseup", handleCommitUp, true);
+    window.addEventListener("pointercancel", handleCancelDrag, true);
+    window.addEventListener("blur", handleCancelDrag);
+    window.addEventListener("contextmenu", handleCancelDrag, true);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
   }, [activateDrag, currentPage, getItemMetrics, findItemByY, onPreload, onNavigate, pillTargetY, rawScaleX, rawScaleY]);
 
   const handleItemEnter = useCallback((id: Page) => {
@@ -699,16 +862,19 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
         ref={listRef}
         className={`sidebar-nav-list${isDragging ? " is-dragging" : ""}`}
         onMouseLeave={handleListLeave}
-        style={{ gap: settings.compactMode ? 3 : 5 }}
+        style={{
+          gap: settings.compactMode ? 3 : 5,
+          ...(capsuleMaskUrl ? ({ ["--sidebar-capsule-mask" as string]: `url("${capsuleMaskUrl}")` }) : {}),
+        }}
       >
-        <SidebarLiquidLensFilter />
+        <SidebarLiquidLensFilter mapUrl={lensMapUrl} />
 
-        {/* 拖拽态透镜先绘制在导航内容下方，避免滤镜覆盖文字和图标 */}
+        {/* 拖拽态 LUMA 流体玻璃底座：流体背景开启时实时采样底层流体画布，避免被侧边栏 Backdrop Root 阻隔 */}
         <motion.div
           className={`sidebar-nav-active-pill${isDragging ? " dragging" : ""}${isDragging && fluidSurface ? " fluid" : ""}${isDragging ? ` ${backgroundType}` : ""}`}
           animate={{
-            left: 0,
-            right: 0,
+            left: isDragging ? -2 : 0,
+            right: isDragging ? -2 : 0,
             height: isDragging ? pillHeight + 16 : pillHeight,
           }}
           style={{
@@ -718,9 +884,9 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
             scaleY: liquidScaleY,
           }}
           transition={{
-            left: { type: "spring", stiffness: 420, damping: 28 },
-            right: { type: "spring", stiffness: 420, damping: 28 },
-            height: { type: "spring", stiffness: 420, damping: 28 },
+            left: springSnappy,
+            right: springSnappy,
+            height: springSnappy,
           }}
           aria-hidden="true"
         >
@@ -734,7 +900,6 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
                 />
               )}
               <span className="sidebar-nav-active-pill-refract" />
-              <span className="sidebar-nav-active-pill-edge-blur" />
             </>
           )}
         </motion.div>
@@ -775,12 +940,7 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
                 <motion.div
                   layoutId="sidebar-hover-pill"
                   className={`sidebar-nav-hover-pill${isHoverFading ? " fading" : ""}`}
-                  transition={{
-                    type: "spring",
-                    stiffness: 320,
-                    damping: 28,
-                    mass: 0.8,
-                  }}
+                  transition={springSnappy}
                 />
               )}
 
@@ -791,7 +951,8 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
                 className="sidebar-nav-icon"
                 style={{
                   color: isDragTarget || isItemActive ? "var(--text-primary)" : undefined,
-                  transition: "color 0.16s ease",
+                  transform: isDragTarget ? "scale(1.06)" : undefined,
+                  transition: "color 0.16s ease, transform 0.16s ease",
                 }}
               >
                 {item.icon}
@@ -801,7 +962,9 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
                 style={{
                   color: isDragTarget || isItemActive ? "var(--text-primary)" : undefined,
                   fontWeight: isDragTarget || isItemActive ? 600 : 500,
-                  transition: "color 0.16s ease, font-weight 0.16s ease",
+                  transform: isDragTarget ? "scale(1.03)" : undefined,
+                  transformOrigin: "left center",
+                  transition: "color 0.16s ease, font-weight 0.16s ease, transform 0.16s ease",
                 }}
               >
                 {navLabels[lang][item.id]}
@@ -810,13 +973,13 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
           );
         })}
 
-        {/* UI 折射层必须位于导航内容之后，才能采样文字和图标。 */}
+        {/* UI 折射层位于导航内容之上，保持中心锐利可读，只对边缘环带产生 SDF 弯折与轻微色散 */}
         {isDragging && (
           <motion.div
             className={`sidebar-nav-ui-lens ${backgroundType}`}
             animate={{
-              left: 0,
-              right: 0,
+              left: -2,
+              right: -2,
               height: pillHeight + 16,
             }}
             style={{
@@ -826,9 +989,9 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
               scaleY: liquidScaleY,
             }}
             transition={{
-              left: { type: "spring", stiffness: 420, damping: 28 },
-              right: { type: "spring", stiffness: 420, damping: 28 },
-              height: { type: "spring", stiffness: 420, damping: 28 },
+              left: springSnappy,
+              right: springSnappy,
+              height: springSnappy,
             }}
             aria-hidden="true"
           />
@@ -869,7 +1032,7 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
               initial={{ opacity: 0, y: -6, scale: 0.92 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.88 }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
+              transition={springBouncy}
               style={{
                 position: "fixed",
                 left: clickTip.x,
@@ -880,7 +1043,8 @@ export default function Sidebar({ currentPage, onNavigate, onPreload, onVersionT
                 WebkitBackdropFilter: "blur(32px) saturate(2.2)",
                 background: "rgba(18,18,28,0.40)",
                 border: "1px solid rgba(255,255,255,0.12)",
-                borderRadius: 18,
+                borderRadius: 9999,
+                cornerShape: "var(--capsule-shape, superellipse(1.46))",
                 padding: "6px 14px",
                 fontSize: 13,
                 fontWeight: 500,

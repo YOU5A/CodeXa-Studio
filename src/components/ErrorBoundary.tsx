@@ -43,7 +43,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           height: '100%', minHeight: 300, padding: 24,
         }}>
           <GlassEmptyState
-            style={{ borderRadius: 'var(--radius)' }}
+            style={{ borderRadius: 'var(--window-radius)' }}
             icon={<AlertTriangle size={40} style={{ color: 'var(--color-warning)' }} />}
             title={'\u9875\u9762\u52a0\u8f7d\u5931\u8d25'}
             description={this.state.error?.message ?? '\u53d1\u751f\u4e86\u672a\u77e5\u9519\u8bef\uff0c\u8bf7\u91cd\u8bd5\u3002'}

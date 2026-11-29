@@ -112,6 +112,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     root.style.setProperty("--transition-fast", tv.fast);
     root.style.setProperty("--transition-normal", tv.normal);
     root.style.setProperty("--transition-slow", tv.slow);
+    root.style.setProperty("--motion-fast", tv.fast);
+    root.style.setProperty("--motion-control", tv.normal);
+    root.style.setProperty("--motion-panel", tv.slow);
     injectThemeCss(settings.theme);
   }, [settings]);
 

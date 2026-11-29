@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
-import { GlassButton, GlassPillButton, GlassToggle, GlassSlider, GlassScrollArea } from "@/design-system";
+import { GlassButton, GlassPillButton, GlassToggle, GlassSlider, GlassScrollArea, scaleBounce, springSnappy, LUMA_EASE } from "@/design-system";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LyricsSettingsContent } from "@/lyrics";
 import type { LyricsSettingsValues } from "@/lyrics";
@@ -78,7 +78,7 @@ const panelS: React.CSSProperties = {
   maxHeight: "calc(100% - 96px)",
   display: "flex",
   flexDirection: "column",
-  borderRadius: 18,
+  borderRadius: 24,
   border: "0.5px solid var(--border-strong)",
   background: "linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04))",
   backdropFilter: "blur(24px) saturate(1.5)",
@@ -300,7 +300,7 @@ export default function NowPlayingSettingsWindow({
           initial={{ scale: 0.55, opacity: 0, y: -16 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.55, opacity: 0, y: -16 }}
-          transition={{ type: "tween", duration: 0.26, ease: "easeOut" }}
+          transition={springSnappy}
           style={panelS}
         >
           {/* 头部：标题 + 关闭 */}
@@ -551,7 +551,7 @@ export default function NowPlayingSettingsWindow({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ type: "tween", duration: 0.18, ease: "easeOut" }}
+                transition={{ duration: 0.17, ease: LUMA_EASE }}
                 style={{
                   position: "absolute",
                   inset: 0,
@@ -560,7 +560,7 @@ export default function NowPlayingSettingsWindow({
                   alignItems: "center",
                   justifyContent: "center",
                   background: "rgba(0,0,0,0.55)",
-                  borderRadius: 18,
+                  borderRadius: 24,
                 }}
                 onClick={() => setConfirmReset(false)}
               >
@@ -568,12 +568,12 @@ export default function NowPlayingSettingsWindow({
                   initial={{ opacity: 0, scale: 0.9, y: 10 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.94, y: 6 }}
-                  transition={{ type: "tween", duration: 0.22, ease: "easeOut" }}
+                  transition={scaleBounce}
                   onClick={(e) => e.stopPropagation()}
                   style={{
                     width: "calc(100% - 56px)",
                     maxWidth: 320,
-                    borderRadius: 14,
+                    borderRadius: 18,
                     border: "1px solid rgba(255,255,255,0.14)",
                     background: "rgba(18,20,28,0.92)",
                     boxShadow: "0 16px 48px rgba(0,0,0,0.45)",

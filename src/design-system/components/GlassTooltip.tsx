@@ -7,7 +7,7 @@
 
 import { useState, useCallback, useRef, useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { radii } from "../tokens";
+import { radii, cornerShape } from "../tokens";
 
 interface GlassTooltipProps {
   text: string;
@@ -79,7 +79,8 @@ export function GlassTooltip({ text, children, placement = "right", style }: Gla
             WebkitBackdropFilter: "blur(32px) saturate(2.2)",
             background: "rgba(18,18,28,0.40)",
             border: "1px solid rgba(255,255,255,0.12)",
-            borderRadius: radii.lg,
+            borderRadius: radii.full,
+            cornerShape: cornerShape.capsule,
             padding: "3px 10px",
             fontSize: 12,
             fontWeight: 500,

@@ -10,7 +10,7 @@ import { useConfirm } from "@/contexts/ConfirmContext";
 import { useToast } from "@/contexts/ToastContext";
 import { GlassButton, GlassModal, GlassPanel, GlassPillButton } from "@/design-system/components";
 import { APP_VERSION } from "@/version";
-import { getAnimDuration, EASE_OUT } from "@/utils/animations";
+import { getSpringTransition } from "@/utils/animations";
 import type { Theme, Language } from "@/types";
 
 import AppearanceSection from "./settings/AppearanceSection";
@@ -159,7 +159,6 @@ export default function Settings() {
   const { theme, settings, setTheme, updateSettings, resetSettings } = useTheme();
   const { confirm } = useConfirm();
   const { showToast } = useToast();
-  const animationDuration = getAnimDuration(settings.animationSpeed);
 
   const [themePickerOpen, setThemePickerOpen] = useState(false);
 
@@ -215,7 +214,7 @@ export default function Settings() {
   return (
     <motion.div
       animate={{ opacity: 1 }}
-      transition={{ duration: animationDuration, ease: EASE_OUT }}
+      transition={getSpringTransition(settings.animationSpeed, "panel")}
       style={{ maxWidth: 880, margin: "0 auto", width: "100%" }}
     >
       {/* Page Title */}
@@ -301,7 +300,6 @@ export default function Settings() {
                   alignItems: "center",
                   gap: 8,
                   padding: "8px 16px",
-                  borderRadius: 20,
                   fontSize: 13,
                   cursor: "pointer",
                   transition: "all var(--transition-fast)",
@@ -314,7 +312,7 @@ export default function Settings() {
                 {tx[opt.key]}
                 {opt.value !== "auto" ? (
                   <span style={{
-                    width: 12, height: 12, borderRadius: "50%",
+                    width: 12, height: 12, borderRadius: "50%", cornerShape: "round",
                     background: colorDot,
                     border: "1px solid rgba(128,128,128,0.3)",
                     flexShrink: 0,
@@ -329,6 +327,7 @@ export default function Settings() {
                     <span style={{
                       width: 7, height: 12,
                       borderRadius: "6px 0 0 6px",
+                      cornerShape: "round",
                       background: "#1C1C1E",
                       border: "1px solid rgba(128,128,128,0.3)",
                       borderRight: "none",
@@ -336,6 +335,7 @@ export default function Settings() {
                     <span style={{
                       width: 7, height: 12,
                       borderRadius: "0 6px 6px 0",
+                      cornerShape: "round",
                       background: "#0a84ff",
                       border: "1px solid rgba(128,128,128,0.3)",
                       borderLeft: "none",
@@ -359,7 +359,6 @@ export default function Settings() {
             gap: 6,
             width: "100%",
             padding: "7px 0",
-            borderRadius: 16,
             border: "1.5px solid var(--border-color)",
             background: "transparent",
             color: "var(--text-tertiary)",

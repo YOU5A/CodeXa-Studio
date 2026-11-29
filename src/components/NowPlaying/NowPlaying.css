@@ -101,7 +101,7 @@
 .np-settings-btn,
 .np-fullscreen-btn,
 .np-ctrl-row {
-  transition: opacity 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: opacity var(--motion-panel, 420ms) var(--motion-ease, cubic-bezier(0.2, 0.88, 0.2, 1));
 }
 
 /* 闲置隐藏：保留歌曲信息，隐藏整个播放控制区（进度条+时间行+传输/音量）与右上角按钮 */
@@ -129,8 +129,8 @@
 .np-lyrics-switch {
   transform-origin: bottom right;
   transition:
-    opacity 0.45s cubic-bezier(0.22, 0.61, 0.36, 1),
-    transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+    opacity var(--motion-panel, 420ms) var(--motion-ease, cubic-bezier(0.2, 0.88, 0.2, 1)),
+    transform var(--motion-panel, 420ms) var(--motion-ease, cubic-bezier(0.2, 0.88, 0.2, 1));
 }
 .np-idle .np-lyrics-switch {
   opacity: 0;
@@ -163,6 +163,7 @@
 .np-copy-lyrics::-webkit-scrollbar-thumb {
   background-color: rgba(255, 255, 255, 0.15);
   border-radius: 100px;
+  corner-shape: var(--capsule-shape);
 }
 .np-copy-lyrics::selection {
   background: rgba(var(--accent-rgb), 0.28);
@@ -193,7 +194,8 @@
   color: rgba(255, 255, 255, 0.95);
   padding: 10px 15px;
   /* 视觉样式直接复用播放列表面板（NowPlayingPlaylist panelS） */
-  border-radius: 18px;
+  border-radius: 24px;
+  corner-shape: var(--corner-shape);
   border: 0.5px solid var(--border-strong);
   /* 保留透明度给 backdrop-filter，同时提供一层稳定底色，避免合成失败时文字穿透。 */
   background: linear-gradient(160deg, rgba(255,255,255,0.14), rgba(255,255,255,0.06)), rgba(18,20,30,0.42);
@@ -249,6 +251,7 @@
   height: 5px;
   background: rgba(255, 255, 255, 0.28);
   border-radius: 100px;
+  corner-shape: var(--capsule-shape);
   overflow: hidden;
   opacity: 0.6;
   margin-top: 2px;
@@ -257,6 +260,7 @@
   height: 100%;
   background: #fff;
   border-radius: 100px;
+  corner-shape: var(--capsule-shape);
 }
 .np-progressbar-preview-time {
   font-size: 70%;
