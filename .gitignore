@@ -50,6 +50,7 @@ bin/
 obj/
 publish/
 publish2/
+dotnet-bridge/publish-fd/
 
 # Dev temp files
 .tmp-dev-*

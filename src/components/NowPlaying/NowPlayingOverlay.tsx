@@ -71,9 +71,15 @@ export default function NowPlayingOverlay({ open, onClose }: NowPlayingOverlayPr
   const [copyNotice, setCopyNotice] = useState(false);
   const copyListRef = useRef<HTMLDivElement | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  const [overlayMounted, setOverlayMounted] = useState(open);
   const [fsHover, setFsHover] = useState(false);
   const [fsBusy, setFsBusy] = useState(false); // 全屏窗口补间动画中：禁止连点
   const fullscreenBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  // Keep the rounded clipping frame mounted until the slide-out animation finishes.
+  useEffect(() => {
+    if (open) setOverlayMounted(true);
+  }, [open]);
 
 
   const closePlaylist = useCallback(() => setPlaylistOpen(false), []);
@@ -329,14 +335,10 @@ export default function NowPlayingOverlay({ open, onClose }: NowPlayingOverlayPr
   const coverRgb = coverColor ? coverColor.join(", ") : null;
 
   const overlayStyle = {
-    position: "fixed",
+    position: "absolute",
     inset: 0,
-    // zLayers.modal（50）之上，覆盖含标题栏（100）的整个窗口
-    zIndex: 200,
+    zIndex: 1,
     overflow: "hidden",
-    borderRadius: fullscreen ? 0 : "var(--radius)",
-    // 圆角随窗口补间平滑过渡（约 260ms，与主进程全屏动画同步）
-    transition: "border-radius 0.26s cubic-bezier(0.22, 0.61, 0.36, 1)",
     WebkitAppRegion: "no-drag",
     ["--np-glow-rgb" as string]: glowRgb || "var(--accent-rgb)",
     ["--np-cover-rgb" as string]: coverRgb || "var(--accent-rgb)",
@@ -351,7 +353,17 @@ export default function NowPlayingOverlay({ open, onClose }: NowPlayingOverlayPr
 
   return createPortal(
     <AnimatePresence>
-      {open && (
+      {overlayMounted && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 200,
+            overflow: "hidden",
+            borderRadius: fullscreen ? 0 : "var(--radius)",
+            transition: "border-radius 0.26s cubic-bezier(0.22, 0.61, 0.36, 1)",
+          }}
+        >
         <motion.div
           className={`np-overlay${idle ? " np-idle" : ""}`}
           role="dialog"
@@ -360,17 +372,18 @@ export default function NowPlayingOverlay({ open, onClose }: NowPlayingOverlayPr
           onMouseMove={npSettings.idleHide ? resetIdleTimer : undefined}
           // 打开/关闭：纯位移从底部向上展开/向下收起（无透明度/缩放渐变）
           initial={{ y: "100%" }}
-          animate={{ y: 0 }}
-          exit={{ y: "100%" }}
+          animate={{ y: open ? 0 : "100%" }}
           transition={{ type: "tween", duration: 0.38, ease: "easeOut" }}
+          onAnimationComplete={() => {
+            if (!open) setOverlayMounted(false);
+          }}
           style={overlayStyle}
         >
       {/* 背景组：不透明底色 + NowPlaying 流体；展开时淡入，与主界面流体平滑过渡 */}
       <motion.div
         aria-hidden
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        animate={{ opacity: open ? 1 : 0 }}
         transition={{ type: "tween", duration: 0.45, ease: "easeOut" }}
         style={{ position: "absolute", inset: 0, zIndex: 0, background: "#12161f" }}
       >
@@ -405,11 +418,12 @@ export default function NowPlayingOverlay({ open, onClose }: NowPlayingOverlayPr
       <AnimatePresence>
         {(settingsOpen || playlistOpen) && (
           <motion.div
+            key="np-panel-scrim"
             aria-hidden
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ type: "tween", duration: 0.25, ease: "easeOut" }}
+            transition={{ type: "tween", duration: 0.34, ease: [0.22, 0.61, 0.36, 1] }}
             onPointerDown={() => {
               if (settingsOpen) setSettingsOpen(false);
               if (playlistOpen) setPlaylistOpen(false);
@@ -418,8 +432,9 @@ export default function NowPlayingOverlay({ open, onClose }: NowPlayingOverlayPr
               position: "absolute",
               inset: 0,
               zIndex: 2,
-              // 轻微压暗窗口其他元素，突出面板（面板 zIndex 高于本层，不受影响）
-              background: "rgba(0,0,0,0.12)",
+              // 压暗窗口其他元素，突出面板（面板 zIndex 高于本层，不受影响）
+              background: "rgba(0,0,0,0.22)",
+              willChange: "opacity",
             }}
           />
         )}
@@ -823,6 +838,7 @@ export default function NowPlayingOverlay({ open, onClose }: NowPlayingOverlayPr
         {T("已复制歌词", "Lyrics copied")}
       </BottomNotice>
         </motion.div>
+        </div>
       )}
     </AnimatePresence>,
     document.body

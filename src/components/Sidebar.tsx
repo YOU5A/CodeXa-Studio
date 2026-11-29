@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useMotionValue, useSpring, animate } from "framer-motion";
 import { springSnappy, GlassSurface, GlassTooltip } from "@/design-system";
 import {
-  LayoutDashboard, Cpu, Gauge, Music, MonitorCog, Settings, FileAudio,
+  LayoutDashboard, Cpu, Gauge, Music, MonitorCog, Settings, FileAudio, ScanLine,
 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/hooks/useTheme";
@@ -32,6 +32,7 @@ interface ClickTip {
 const navLabels: Record<Language, Record<Page, string>> = {
   zh: {
     dashboard: "仪表盘",
+    displayresolution: "屏幕分辨率",
     win32priority: "Win32 优先级",
     appcpupriority: "应用 CPU 优先级",
     musicmanager: "音乐管理器",
@@ -41,6 +42,7 @@ const navLabels: Record<Language, Record<Page, string>> = {
   },
   en: {
     dashboard: "Dashboard",
+    displayresolution: "Display Resolution",
     win32priority: "Win32 Priority",
     appcpupriority: "App CPU Priority",
     musicmanager: "Music Manager",
@@ -52,6 +54,7 @@ const navLabels: Record<Language, Record<Page, string>> = {
 
 const navItems: { id: Page; icon: React.ReactNode }[] = [
   { id: "dashboard", icon: <LayoutDashboard size={18} /> },
+  { id: "displayresolution", icon: <ScanLine size={18} /> },
   { id: "backupcenter", icon: <MonitorCog size={18} /> },
   { id: "win32priority", icon: <Cpu size={18} /> },
   { id: "appcpupriority", icon: <Gauge size={18} /> },

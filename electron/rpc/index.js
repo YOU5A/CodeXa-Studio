@@ -6,6 +6,8 @@ const music = require("./music");
 const backup = require("./backup");
 const config = require("./config");
 const ncm = require("./ncm");
+const display = require("./display");
+const nvidia = require("./nvidia");
 
 /**
  * Route an RPC method call and return the result.
@@ -16,6 +18,14 @@ const ncm = require("./ncm");
  */
 async function callMethod(method, params = {}) {
   switch (method) {
+    case "display.list":
+      return display.listDisplays();
+    case "display.set":
+      return display.setDisplay(params);
+    case "gpu.fps.get":
+      return nvidia.getFpsLimit();
+    case "gpu.fps.set":
+      return nvidia.setFpsLimit(params?.fps);
     // ── System Info ──
     case "system.info":
       return await system.systemInfo();

@@ -60,7 +60,7 @@ export default function PageLayout({ title, subtitle, actions, children }: PageL
           </p>
         </div>
         {actions && (
-          <div style={{ display: "flex", gap: space[2] }}>
+          <div className="page-header-actions" style={{ display: "flex", gap: space[2] }}>
             {actions}
           </div>
         )}

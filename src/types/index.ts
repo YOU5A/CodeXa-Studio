@@ -71,6 +71,22 @@ export interface PlaybackState {
   is_open: boolean;
 }
 
+export interface DisplayMode {
+  Width: number;
+  Height: number;
+  RefreshRate: number;
+}
+
+export interface DisplayInfo {
+  Id: string;
+  Name: string;
+  Primary: boolean;
+  CurrentWidth: number;
+  CurrentHeight: number;
+  CurrentRefreshRate: number;
+  Modes: DisplayMode[];
+}
+
 // ── NCM types ──
 
 export interface NcmFileInfo {
@@ -132,6 +148,7 @@ export type Theme = "light" | "dark" | "auto" | "graphite" | "midnight" | "ocean
 export type Language = "zh" | "en";
 export type Page =
   | "dashboard"
+  | "displayresolution"
   | "win32priority"
   | "appcpupriority"
   | "musicmanager"
@@ -139,11 +156,12 @@ export type Page =
   | "ncmstudio"
   | "settings";
 
-/** All JSON-RPC methods routed through electron/rpc -> .NET Bridge (or JS fallback). */
+/** All JSON-RPC methods routed through the required .NET 10 bridge. */
 export type RpcMethod =
   | "system.info"
+  | "display.list" | "display.set"
   | "registry.read" | "registry.write" | "registry.backup"
-  | "gpu.detect" | "gpu.write_name"
+  | "gpu.detect" | "gpu.write_name" | "gpu.fps.get" | "gpu.fps.set"
   | "gpu.backup.create" | "gpu.backup.list" | "gpu.backup.restore"
   | "gpu.backup.delete" | "gpu.backup.clear"
   | "admin.check" | "admin.restart"

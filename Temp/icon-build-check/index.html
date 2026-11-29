@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh" ondragenter="event.preventDefault()" ondragover="event.preventDefault()">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="./assets/icon-CXK6_0XC.svg" />
+    <title>CodeXa Studio</title>
+  <script>
+    // Electron drag-and-drop: must prevent default on dragover to accept OS file drops
+    document.addEventListener('dragenter', function(e) { e.preventDefault(); });
+    document.addEventListener('dragover', function(e) { e.preventDefault(); });
+  </script>
+    <script type="module" crossorigin src="./assets/index-CFu6sTSq.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Cyuzqnbw.js">
+    <link rel="modulepreload" crossorigin href="./assets/icons-vendor-BbxUA1bA.js">
+    <link rel="modulepreload" crossorigin href="./assets/motion-vendor-DmgVfvpd.js">
+    <link rel="modulepreload" crossorigin href="./assets/react-vendor-Ch9k3H1O.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-B1hEU2LX.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

@@ -5,7 +5,8 @@
   "main": "electron/main.js",
   "scripts": {
     "dev": "concurrently \"vite --host 127.0.0.1\" \"wait-on -i 50 http://127.0.0.1:5173 && C:\\Users\\Yousa\\AppData\\Roaming\\npm\\electron.cmd .\"",
-    "build": "vite build && electron-builder",
+    "build": "npm run build:dotnet && vite build && electron-builder",
+    "build:dotnet": "dotnet publish dotnet-bridge/CodeXaBridge.csproj --configuration Release --runtime win-x64 --self-contained false --output dotnet-bridge/publish-fd -p:DebugType=None -p:DebugSymbols=false",
     "vite:dev": "vite",
     "electron:dev": "C:\\Users\\Yousa\\AppData\\Roaming\\npm\\electron.cmd ."
   },
@@ -14,14 +15,10 @@
   "license": "AGPL-3.0",
   "type": "commonjs",
   "dependencies": {
-    "framer-motion": "^12.40.0",
     "iconv-lite": "^0.6.3",
     "kuroshiro": "^1.2.0",
     "kuroshiro-analyzer-kuromoji": "^1.1.0",
-    "lucide-react": "^1.17.0",
-    "node-id3": "^0.2.9",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7"
+    "node-id3": "^0.2.9"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.0",
@@ -31,6 +28,10 @@
     "concurrently": "^10.0.1",
     "electron": "^42.3.3",
     "electron-builder": "^26.8.1",
+    "framer-motion": "^12.40.0",
+    "lucide-react": "^1.17.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
     "tailwindcss": "^4.3.0",
     "typescript": "^6.0.3",
     "vite": "^8.0.16",
@@ -44,12 +45,11 @@
     },
     "files": [
       "dist/**/*",
-      "electron/**/*",
-      "dotnet-bridge/publish-sc/**/*"
+      "electron/**/*"
     ],
     "extraResources": [
       {
-        "from": "dotnet-bridge/publish-sc",
+        "from": "dotnet-bridge/publish-fd",
         "to": "dotnet-bridge",
         "filter": [
           "**/*"
@@ -60,6 +60,7 @@
         "from": "icon.ico"
       }
     ],
+    "electronLanguages": ["zh-CN", "en-US"],
     "win": {
       "target": [
         "portable",

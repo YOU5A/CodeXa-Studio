@@ -484,19 +484,18 @@ function setupIPC({ mainWindow, electronSettings, quittingRef, saveElectronSetti
     return { ...electronSettings };
   });
 
-  // All RPC methods routed to .NET bridge, with JS fallback
-  let _callMethod = null;
-  function getCallMethod() {
-    if (!_callMethod) {
-      try { _callMethod = require("./rpc/index").callMethod; }
-      catch (e) { console.warn("[RPC] Failed to load JS routing:", e.message); }
-    }
-    return _callMethod;
-  }
-
   ipcMain.handle("bridge:call", async (_event, method, params) => {
-    // GPU name tools are also available in the JS router so they work while an older
-    // published .NET bridge is still present (for example during development).
+    // Display mode tools use the Windows user32 API directly so they remain
+    // available even when the optional .NET bridge is unavailable.
+    if (method === "display.list" || method === "display.set") {
+      const display = require("./rpc/display");
+      return method === "display.list" ? display.listDisplays() : display.setDisplay(params || {});
+    }
+    if (method === "gpu.fps.get" || method === "gpu.fps.set") {
+      const nvidia = require("./rpc/nvidia");
+      return method === "gpu.fps.get" ? nvidia.getFpsLimit() : nvidia.setFpsLimit(params?.fps);
+    }
+    // GPU name tools remain handled directly in the Electron process for compatibility.
     if (["gpu.detect", "gpu.write_name", "gpu.backup.create", "gpu.backup.list", "gpu.backup.restore", "gpu.backup.delete", "gpu.backup.clear"].includes(method)) {
       const gpuRegistry = require("./rpc/registry");
       if (method === "gpu.detect") return gpuRegistry.detectGpuAsync();
@@ -526,16 +525,13 @@ function setupIPC({ mainWindow, electronSettings, quittingRef, saveElectronSetti
     }
 
     if (dotnetBridge.current?.isRunning) {
-      try { return await dotnetBridge.current.call(method, params); }
-      catch (e) { console.warn("[.NET Bridge]", method, "failed:", e.message); }
+      try {
+        return await dotnetBridge.current.call(method, params);
+      } catch (e) {
+        return { error: e.message };
+      }
     }
-    // Fallback to Node.js routing (electron/rpc/)
-    const callMethod = getCallMethod();
-    if (callMethod) {
-      try { return await callMethod(method, params); }
-      catch (e) { return { error: e.message }; }
-    }
-    return { error: "No bridge or JS fallback available" };
+    return { error: "The .NET 10 bridge is not running." };
   });
   ipcMain.handle("bridge:status", () => dotnetBridge.current?.isRunning ?? false);
 

@@ -1,0 +1,19 @@
+{
+  "name": "codexa-studio",
+  "version": "2.26.9",
+  "description": "CodeXa Studio - Windows 系统调优一体化工具箱",
+  "main": "electron/main.js",
+  "author": "Y0USA",
+  "license": "AGPL-3.0",
+  "type": "commonjs",
+  "dependencies": {
+    "framer-motion": "^12.40.0",
+    "iconv-lite": "^0.6.3",
+    "kuroshiro": "^1.2.0",
+    "kuroshiro-analyzer-kuromoji": "^1.1.0",
+    "lucide-react": "^1.17.0",
+    "node-id3": "^0.2.9",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  }
+}

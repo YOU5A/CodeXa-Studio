@@ -14,7 +14,9 @@ function createWindow({ electronSettings, saveElectronSettings, isQuittingRef, m
     backgroundColor: "#00000000",
     titleBarStyle: "hidden",
     shadow: false,
-    icon: path.join(__dirname, "..", "icon.ico"),
+    icon: isDev
+      ? path.join(__dirname, "..", "icon.ico")
+      : path.join(process.resourcesPath, "icon.ico"),
     show: false,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),

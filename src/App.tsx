@@ -21,9 +21,36 @@ import type { FluidSurfaceHandle } from "./components/FluidBackground";
 import { loadFluidSettings, type FluidSettingsValues } from "./components/FluidSettingsPanel";
 import { isLightColor, type RGB } from "./utils/colorExtractor";
 
+function sampleFluidLuminance(surface: FluidSurfaceHandle): number | null {
+  let luminance = 0;
+  let samples = 0;
+
+  for (const canvas of surface.sourceCanvases) {
+    const context = canvas.getContext("2d");
+    if (!context || canvas.width === 0 || canvas.height === 0) continue;
+    try {
+      const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      const step = 8;
+      for (let y = 0; y < canvas.height; y += step) {
+        for (let x = 0; x < canvas.width; x += step) {
+          const index = (y * canvas.width + x) * 4;
+          if (data[index + 3] < 128) continue;
+          luminance += (0.299 * data[index] + 0.587 * data[index + 1] + 0.114 * data[index + 2]) / 255;
+          samples += 1;
+        }
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  return samples > 0 ? luminance / samples : null;
+}
+
 // Lazy-loaded pages with hover preload support
 const pageLoaders: Record<Page, () => Promise<{ default: React.ComponentType<any> }>> = {
   dashboard: () => import("./pages/Dashboard"),
+  displayresolution: () => import("./pages/DisplayResolution"),
   win32priority: () => import("./pages/Win32Priority"),
   appcpupriority: () => import("./pages/AppCpuPriority"),
   musicmanager: () => import("./pages/MusicManager"),
@@ -33,6 +60,7 @@ const pageLoaders: Record<Page, () => Promise<{ default: React.ComponentType<any
 };
 const preloadPage = (page: Page) => { pageLoaders[page](); };
 const Dashboard = lazy(pageLoaders.dashboard);
+const DisplayResolution = lazy(pageLoaders.displayresolution);
 const Win32Priority = lazy(pageLoaders.win32priority);
 const AppCpuPriority = lazy(pageLoaders.appcpupriority);
 const MusicManager = lazy(pageLoaders.musicmanager);
@@ -72,6 +100,7 @@ function AppContent() {
   });
   const [isMaximized, setIsMaximized] = useState(false);
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false);
+  const [pageSamplingActive, setPageSamplingActive] = useState(false);
   // 主窗口流体启停：NowPlaying 展开（含背景淡入）完成后再隐藏，关闭时立即恢复，保证动画期间底层流体可见
   const [mainFluidEnabled, setMainFluidEnabled] = useState(true);
   const animDuration = getAnimDuration(settings.animationSpeed);
@@ -103,10 +132,31 @@ function AppContent() {
 
   // 亮色主题下，深色封面流体会让沿用主题黑色的页面标题失去对比度。
   // 取色失败时仍保守地按深色处理（纯黑封面会被取色器过滤）。
-  const lightThemeDarkFluid = resolvedTheme === "light"
-    && fluidSettings.backgroundType === "fluid"
-    && !!coverImageUrl
-    && (!coverColor || !isLightColor(coverColor));
+  const [backgroundIsDark, setBackgroundIsDark] = useState(true);
+
+  useEffect(() => {
+    setPageSamplingActive(true);
+    const cooldownTimer = window.setTimeout(() => setPageSamplingActive(false), 1200);
+    return () => window.clearTimeout(cooldownTimer);
+  }, [currentPage]);
+
+  useEffect(() => {
+    const fallbackDark = !coverColor || !isLightColor(coverColor);
+    if (fluidSettings.backgroundType !== "fluid" || !fluidSurface) {
+      setBackgroundIsDark(fallbackDark);
+      return;
+    }
+
+    const updateBackgroundTone = () => {
+      const luminance = sampleFluidLuminance(fluidSurface);
+      if (luminance == null) return;
+      setBackgroundIsDark((luminance < 0.6) === true);
+    };
+
+    updateBackgroundTone();
+    const timer = window.setInterval(updateBackgroundTone, pageSamplingActive ? 300 : 1800);
+    return () => window.clearInterval(timer);
+  }, [coverColor, fluidSettings.backgroundType, fluidSurface, pageSamplingActive]);
 
   useEffect(() => {
     window.electronAPI?.window.onMaximizeChange(setIsMaximized);
@@ -221,6 +271,7 @@ function AppContent() {
 
   const pages: Record<Page, React.ReactNode> = {
     dashboard: <Dashboard onNavigate={handleNavigate} />,
+    displayresolution: <DisplayResolution />,
     win32priority: <Win32Priority />,
     appcpupriority: <AppCpuPriority />,
     musicmanager: <MusicManager onNavigate={handleNavigate} fluidSettings={fluidSettings} onFluidSettingsChange={setFluidSettings} onOpenNowPlaying={() => setNowPlayingOpen(true)} />,
@@ -230,7 +281,7 @@ function AppContent() {
   };
 
   return (
-    <GlassLayout>
+    <GlassLayout className={backgroundIsDark ? "app-background-dark" : "app-background-light"}>
       {/* Fluid background layer - covers entire window */}
       {mainFluidEnabled && (
         <NowPlayingBackground
@@ -255,7 +306,7 @@ function AppContent() {
 
       {/* Body: sidebar + main content */}
       <div
-        className={`app-body${lightThemeDarkFluid ? " app-fluid-dark" : ""}`}
+        className="app-body"
         style={{
           display: "flex",
           flex: 1,

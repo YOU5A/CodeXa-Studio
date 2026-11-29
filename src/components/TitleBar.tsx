@@ -138,7 +138,6 @@ export default function TitleBar({ isMaximized, onToggleMaximize }: TitleBarProp
           height: "var(--titlebar-height)",
           display: "flex",
           alignItems: "center",
-          justifyContent: "space-between",
           padding: "0 12px",
           borderBottom: "1px solid var(--border-color)",
           borderTop: "none",
@@ -148,9 +147,10 @@ export default function TitleBar({ isMaximized, onToggleMaximize }: TitleBarProp
           ...dragStyle,
           flexShrink: 0,
           zIndex: 100,
+          position: "relative",
         }}
       >
-        {/* Left: Traffic Lights + App Logo/Title */}
+        {/* Left: Traffic Lights */}
         <div
           style={{
             display: "flex",
@@ -188,15 +188,25 @@ export default function TitleBar({ isMaximized, onToggleMaximize }: TitleBarProp
               isMaximized={isMaximized}
             />
           </div>
-          <span style={{
-            fontSize: 13, fontWeight: 500, color: "var(--text-primary)", letterSpacing: "-0.01em",
-          }}>
-            CodeXa Studio
-          </span>
         </div>
 
-        {/* Right: placeholder for symmetry */}
-        <div style={noDragStyle} />
+        {/* Center: App title */}
+        <span
+          className="titlebar-app-title"
+          style={{
+            position: "absolute",
+            left: "50%",
+            top: "50%",
+            transform: "translate(-50%, -50%)",
+            fontSize: 13,
+            fontWeight: 500,
+            color: "var(--text-primary)",
+            letterSpacing: "-0.01em",
+            pointerEvents: "none",
+          }}
+        >
+          CodeXa Studio
+        </span>
       </GlassSurface>
     </>
   );

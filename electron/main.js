@@ -1,4 +1,4 @@
-const { app, BrowserWindow, nativeTheme } = require("electron");
+const { app, BrowserWindow, nativeTheme, dialog, shell } = require("electron");
 const fs = require("fs");
 const path = require("path");
 const { spawnSync, exec } = require("child_process");
@@ -120,8 +120,31 @@ const { createTray } = require("./tray");
 
 // ---- App lifecycle ----
 app.whenReady().then(() => {
+  const bridgeStatus = setupBridge({ isDev, dotnetBridge, app });
+  if (!bridgeStatus.ok) {
+    const missingRuntime = bridgeStatus.code === "dotnet-missing";
+    const result = dialog.showMessageBoxSync({
+      type: "error",
+      title: missingRuntime ? "需要安装 .NET 10" : "CodeXa Studio 无法启动",
+      message: missingRuntime
+        ? "CodeXa Studio 必须安装 Microsoft .NET 10 x64 Runtime 才能运行。"
+        : "CodeXa Studio 的 .NET 桥接组件无法启动。",
+      detail: missingRuntime
+        ? "请安装 .NET 10 Desktop/Runtime 后重新启动应用。应用不会退回到 JS 兼容模式。"
+        : bridgeStatus.message,
+      buttons: missingRuntime ? ["打开 .NET 10 下载页", "退出"] : ["退出"],
+      defaultId: 0,
+      cancelId: missingRuntime ? 1 : 0,
+      noLink: true,
+    });
+    if (missingRuntime && result === 0) {
+      shell.openExternal("https://dotnet.microsoft.com/download/dotnet/10.0");
+    }
+    app.quit();
+    return;
+  }
+
   setupIPC({ mainWindow, electronSettings, quittingRef, saveElectronSettings, dotnetBridge, fullscreenStateRef });
-  setupBridge({ isDev, dotnetBridge, app });
   mainWindow.current = createWindow({ electronSettings, saveElectronSettings, isQuittingRef: quittingRef, mainWindowRef: mainWindow, fullscreenStateRef });
   createTray({ isDev, mainWindowRef: mainWindow, quittingRef });
 

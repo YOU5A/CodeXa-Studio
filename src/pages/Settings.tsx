@@ -8,7 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/hooks/useTheme";
 import { useConfirm } from "@/contexts/ConfirmContext";
 import { useToast } from "@/contexts/ToastContext";
-import { GlassModal, GlassPanel, GlassPillButton } from "@/design-system/components";
+import { GlassButton, GlassModal, GlassPanel, GlassPillButton } from "@/design-system/components";
 import { APP_VERSION } from "@/version";
 import { getAnimDuration, EASE_OUT } from "@/utils/animations";
 import type { Theme, Language } from "@/types";
@@ -223,26 +223,15 @@ export default function Settings() {
         <h1 className="page-title" style={{ fontSize: 24, fontWeight: 600, color: "var(--text-primary)", margin: 0, letterSpacing: "-0.02em" }}>
           {tx.title}
         </h1>
-        <GlassPillButton
+        <GlassButton
+          variant="secondary"
+          size="sm"
           onClick={handleReset}
-          style={{
-            padding: "4px 14px",
-            borderRadius: 14,
-            border: "1px solid var(--border-color)",
-            background: "transparent",
-            color: "var(--text-secondary)",
-            fontSize: 11,
-            fontWeight: 500,
-            cursor: "pointer",
-            transition: "all var(--transition-fast)",
-            fontFamily: "inherit",
-            outline: "none",
-          }}
           title={tx.resetConfirm}
         >
-          <RotateCcw size={12} style={{ marginRight: 4, display: "inline", verticalAlign: "middle" }} />
+          <RotateCcw size={14} />
           {tx.resetSettings}
-        </GlassPillButton>
+        </GlassButton>
       </div>
 
       {/* Settings Panel */}

@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Cyuzqnbw.js";import{f as t}from"./motion-vendor-DmgVfvpd.js";import{Z as n,x as r}from"./index-CFu6sTSq.js";function i({children:e,className:t,onClick:r,style:i,noHover:o}){return(0,a.jsx)(n,{onClick:r,noHover:o,style:i,children:e})}var a,o=e((()=>{r(),a=t()}));export{o as n,i as t};

@@ -1,6 +1,9 @@
 const fs = require("fs");
 const path = require("path");
 const { RpcBridge } = require("./rpc-bridge");
+const { spawnSync } = require("child_process");
+
+const REQUIRED_DOTNET_MAJOR = 10;
 
 // Resolve the x64 dotnet CLI path explicitly.
 // When spawned from a 32-bit process (e.g. x86 Electron), PATH resolution
@@ -13,7 +16,7 @@ const DOTNET_EXE = (() => {
 // ---- .NET Bridge (main bridge) ----
 function startDotNetBridge(isDev, dotnetBridge) {
   const publishDir = isDev
-    ? path.join(__dirname, "..", "dotnet-bridge", "publish")
+    ? path.join(__dirname, "..", "dotnet-bridge", "publish-fd")
     : path.join(process.resourcesPath, "dotnet-bridge");
   const dllPath = path.join(publishDir, "CodeXaBridge.dll");
   const dataDir = isDev
@@ -21,8 +24,31 @@ function startDotNetBridge(isDev, dotnetBridge) {
     : path.join(process.resourcesPath, "data");
 
   if (!fs.existsSync(dllPath)) {
-    console.warn("[.NET Bridge] DLL not found at", dllPath, "- JS fallback will handle RPC");
-    return false;
+    return {
+      ok: false,
+      code: "bridge-missing",
+      message: "CodeXaBridge.dll not found at " + dllPath,
+    };
+  }
+
+  const runtimeCheck = spawnSync(DOTNET_EXE, ["--list-runtimes"], {
+    windowsHide: true,
+    encoding: "utf-8",
+  });
+  const runtimeOutput = `${runtimeCheck.stdout || ""}\n${runtimeCheck.stderr || ""}`;
+  const hasRequiredRuntime = runtimeCheck.status === 0 && runtimeOutput
+    .split(/\r?\n/)
+    .some((line) => {
+      const match = line.match(/^Microsoft\.NETCore\.App\s+(\d+)\./);
+      return match && Number(match[1]) === REQUIRED_DOTNET_MAJOR;
+    });
+
+  if (!hasRequiredRuntime) {
+    return {
+      ok: false,
+      code: "dotnet-missing",
+      message: `Microsoft.NETCore.App ${REQUIRED_DOTNET_MAJOR}.x x64 runtime is required.`,
+    };
   }
 
   try {
@@ -30,20 +56,29 @@ function startDotNetBridge(isDev, dotnetBridge) {
     dotnetBridge.current = new RpcBridge();
     dotnetBridge.current.start(DOTNET_EXE, ["exec", dllPath, dataDir]);
     console.log("[.NET Bridge] Started via dotnet exec (" + DOTNET_EXE + ")");
-    return true;
+    return { ok: true };
   } catch (err) {
-    console.warn("[.NET Bridge] Init failed:", err.message);
-    return false;
+    return {
+      ok: false,
+      code: "bridge-start-failed",
+      message: err.message,
+    };
   }
 }
 
 // ---- Setup: main bridge ----
 function setupBridge({ isDev, dotnetBridge, app }) {
-  startDotNetBridge(isDev, dotnetBridge);
+  const result = startDotNetBridge(isDev, dotnetBridge);
+  if (!result.ok) {
+    console.error("[.NET Bridge] Startup blocked:", result.message);
+    return result;
+  }
 
   app.on("before-quit", () => {
     dotnetBridge.current?.stop();
   });
+
+  return result;
 }
 
 module.exports = { setupBridge };

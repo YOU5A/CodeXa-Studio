@@ -12,7 +12,7 @@ export default function AboutSection({ tx }: AboutSectionProps) {
       <div style={sectionLabelStyle}>{tx.about}</div>
 
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <img src="./icon.png" alt="" style={{ width: 40, height: 40, borderRadius: 10 }} />
+        <img src="./icon.svg" alt="" style={{ width: 40, height: 40, borderRadius: 10 }} />
         <div>
           <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-primary)" }}>{tx.aboutTitle}</div>
           <div style={{ fontSize: 11, color: "var(--text-tertiary)" }}>{tx.aboutVersion}</div>

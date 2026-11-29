@@ -67,11 +67,23 @@ export function GlassSelect({
   const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
 
   const updateDropdownPos = useCallback(() => {
-    if (triggerRef.current) {
-      const rect = triggerRef.current.getBoundingClientRect();
-      setDropdownPos({ top: rect.bottom + 6, left: rect.left, width: Math.max(rect.width, 200) });
-    }
-  }, []);
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const menuHeight = dropdownRef.current?.getBoundingClientRect().height
+      ?? Math.min(360, 64 + options.length * 38);
+    const viewportPadding = 8;
+    const gap = 6;
+    const spaceBelow = window.innerHeight - rect.bottom - viewportPadding;
+    const spaceAbove = rect.top - viewportPadding;
+    const openUpward = spaceBelow < menuHeight && spaceAbove > spaceBelow;
+    const top = openUpward
+      ? Math.max(viewportPadding, rect.top - menuHeight - gap)
+      : Math.min(rect.bottom + gap, Math.max(viewportPadding, window.innerHeight - menuHeight - viewportPadding));
+    const width = Math.max(rect.width, 200);
+    const left = Math.min(Math.max(viewportPadding, rect.left), Math.max(viewportPadding, window.innerWidth - width - viewportPadding));
+    setDropdownPos({ top, left, width });
+  }, [options.length]);
 
   /* Cursor-following glow */
   const setGlow = useCallback((el: HTMLElement, cx: number, cy: number) => {
@@ -88,10 +100,14 @@ export function GlassSelect({
 
   useEffect(() => {
     if (open) {
-      updateDropdownPos();
+      const frame = window.requestAnimationFrame(() => {
+        updateDropdownPos();
+        window.requestAnimationFrame(updateDropdownPos);
+      });
       window.addEventListener("scroll", updateDropdownPos, true);
       window.addEventListener("resize", updateDropdownPos);
       return () => {
+        window.cancelAnimationFrame(frame);
         window.removeEventListener("scroll", updateDropdownPos, true);
         window.removeEventListener("resize", updateDropdownPos);
       };
@@ -137,7 +153,7 @@ export function GlassSelect({
     transition: "all var(--transition-fast)",
     opacity: disabled ? 0.5 : 1,
     margin: "2px 0", boxShadow: open ? "0 0 0 1px var(--accent), 0 0 0 3px var(--accent-bg)" : "0 0 0 1px var(--border-color)",
-  };
+  } as React.CSSProperties;
 
   /* ── Dropdown panel — fluid glass ── */
   const panelStyle: React.CSSProperties = {
